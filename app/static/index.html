@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Dịch video YouTube, TikTok, Douyin, Facebook và nhiều nguồn khác sang phụ đề tiếng Việt." />
+    <meta name="theme-color" content="#0d0d0c" />
+    <title>VietSub Flow — Phụ đề Việt cho mọi video</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23d6ff48'/%3E%3Cpath d='M17 17h11l4 22 4-22h11L39 48H25z' fill='%23101207'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/styles.css?v=live-direct-2" />
+  </head>
+  <body>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="VietSub Flow - Trang chủ">
+        <span class="brand-mark" aria-hidden="true">V</span>
+        <span>VietSub <strong>Flow</strong></span>
+      </a>
+      <div class="header-badge"><span class="status-dot"></span>Dành cho video Anh · Trung</div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="eyebrow">YOU WATCH · WE TRANSLATE</p>
+        <h1 id="hero-title">Video thế giới.<br /><span>Phụ đề của bạn.</span></h1>
+        <p class="hero-copy">Dán liên kết YouTube, TikTok, Douyin, Facebook hoặc nguồn video được hỗ trợ. Phụ đề xuất hiện dần và mọi phiên dịch được lưu tự động.</p>
+
+        <div class="translation-flow-tabs" role="tablist" aria-label="Chế độ dịch video">
+          <button id="flow-offline" class="flow-tab is-active" type="button" role="tab" aria-selected="true">Dịch video có sẵn<span>Video đã kết thúc · lưu lịch sử, SRT/VTT/MP4</span></button>
+          <button id="flow-live" class="flow-tab" type="button" role="tab" aria-selected="false">Dịch video trực tiếp<span>Livestream · phụ đề xuất hiện từng đoạn</span></button>
+        </div>
+
+        <form id="translation-form" class="translation-form">
+          <div class="url-field">
+            <label class="sr-only" for="video-url">Liên kết video</label>
+            <span class="youtube-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.6 13.4a1 1 0 0 1 0-1.4l3.2-3.2a3 3 0 1 1 4.2 4.2l-2 2a3 3 0 0 1-4.2 0 1 1 0 1 1 1.4-1.4 1 1 0 0 0 1.4 0l2-2a1 1 0 1 0-1.4-1.4L12 13.4a1 1 0 0 1-1.4 0Zm2.8-2.8a1 1 0 0 1 0 1.4l-3.2 3.2A3 3 0 1 1 6 11l2-2a3 3 0 0 1 4.2 0 1 1 0 1 1-1.4 1.4 1 1 0 0 0-1.4 0l-2 2a1 1 0 1 0 1.4 1.4l3.2-3.2a1 1 0 0 1 1.4 0Z" /></svg></span>
+            <input id="video-url" name="video_url" type="url" inputmode="url" autocomplete="url" placeholder="Dán link YouTube, TikTok, Douyin, Facebook…" required />
+            <button id="submit-button" class="primary-button" type="submit"><span>Dịch video</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+          </div>
+
+          <div class="quick-options">
+            <label><span>Ngôn ngữ gốc</span><select id="source-language" name="source_language"><option value="auto">Tự động (ưu tiên Anh/Trung)</option><option value="en">Tiếng Anh</option><option value="zh">Tiếng Trung</option></select></label>
+            <label><span>Ngôn ngữ đích</span><select id="target-language" name="target_language"><option value="vi">Tiếng Việt</option><option value="en">Tiếng Anh</option><option value="zh">Tiếng Trung</option></select></label>
+            <label><span>Bộ máy dịch</span><select id="translation-provider" name="translation_provider"><option value="auto">Tự động đề xuất</option><option value="lara">Lara · dịch theo ngữ cảnh</option><option value="youtube">YouTube Auto-translate · chỉ YouTube</option><option value="google">Google Translate</option><option value="iflytek">iFlytek</option></select></label>
+            <label class="fallback-option"><input id="auto-transcribe" type="checkbox" checked /><span class="mini-check" aria-hidden="true"></span>Tự nghe audio nếu không có phụ đề</label>
+          </div>
+        </form>
+        <form id="live-translation-form" class="translation-form live-translation-form" hidden>
+          <p class="live-flow-copy">Dùng cho livestream hoặc video đang phát. Tool chỉ lấy các đoạn audio ngắn ở server, không chờ tải toàn bộ video.</p>
+          <div class="url-field">
+            <label class="sr-only" for="live-video-url">Liên kết video trực tiếp</label>
+            <span class="youtube-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.6 13.4a1 1 0 0 1 0-1.4l3.2-3.2a3 3 0 1 1 4.2 4.2l-2 2a3 3 0 0 1-4.2 0 1 1 0 1 1 1.4-1.4 1 1 0 0 0 1.4 0l2-2a1 1 0 1 0-1.4-1.4L12 13.4a1 1 0 0 1-1.4 0Zm2.8-2.8a1 1 0 0 1 0 1.4l-3.2 3.2A3 3 0 1 1 6 11l2-2a3 3 0 0 1 4.2 0 1 1 0 1 1-1.4 1.4 1 1 0 0 0-1.4 0l-2 2a1 1 0 1 0 1.4 1.4l3.2-3.2a1 1 0 0 1 1.4 0Z" /></svg></span>
+            <input id="live-video-url" type="url" inputmode="url" autocomplete="url" placeholder="Dán link livestream YouTube, TikTok, Douyin…" required />
+            <button id="live-submit-button" class="primary-button" type="submit"><span>Bắt đầu trực tiếp</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+          </div>
+          <div class="quick-options">
+            <label><span>Ngôn ngữ nguồn</span><select id="live-source-language"><option value="auto">Tự động (Anh/Trung)</option><option value="en">Tiếng Anh</option><option value="zh">Tiếng Trung</option></select></label>
+            <label><span>Độ trễ</span><select id="live-latency"><option value="fast">Nhanh</option><option value="balanced" selected>Cân bằng</option><option value="accurate">Chính xác</option></select></label>
+            <label><span>Bộ máy dịch</span><select id="live-translation-provider"><option value="auto">Tự động đề xuất</option><option value="lara">Lara · theo ngữ cảnh</option><option value="google">Google Translate</option><option value="iflytek">iFlytek</option></select></label>
+            <label class="fallback-option"><input id="live-tts" type="checkbox" /><span class="mini-check" aria-hidden="true"></span>Đọc tiếng Việt khi có câu hoàn chỉnh</label>
+          </div>
+        </form>
+        <div id="message" class="message" role="status" aria-live="polite" hidden></div>
+      </section>
+
+      <section id="job-progress" class="progress-panel" aria-labelledby="progress-title" hidden>
+        <div class="progress-head">
+          <div><span id="job-status" class="status-pill">ĐANG CHỜ</span><h2 id="progress-title">Đang chuẩn bị phiên dịch</h2><p id="progress-description">Dữ liệu được lưu tự động sau từng bước.</p></div>
+          <strong id="progress-percent">0%</strong>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progress-bar"></span></div>
+        <div class="progress-metrics">
+          <span><small>BƯỚC</small><strong id="progress-step">Kiểm tra nguồn</strong></span>
+          <span><small>ĐOẠN</small><strong id="progress-segments">0 / 0</strong></span>
+          <span><small>CÒN LẠI</small><strong id="progress-eta">Đang tính…</strong></span>
+          <span><small>CẬP NHẬT</small><strong id="progress-updated">—</strong></span>
+        </div>
+        <div id="job-error" class="job-error" hidden></div>
+        <div class="progress-actions"><button id="cancel-job" class="secondary-button danger-button" type="button">Hủy phiên</button><button id="retry-job" class="secondary-button" type="button" hidden>Tiếp tục / Thử lại</button></div>
+      </section>
+
+      <section id="workspace" class="workspace" aria-label="Trình phát và phụ đề">
+        <div class="player-column">
+          <div class="panel-heading"><div><span class="section-index">01</span><h2>Trình phát</h2></div><span id="video-meta" class="video-meta">Chưa tải video</span></div>
+          <div class="video-shell">
+            <div id="player-placeholder" class="player-placeholder"><div class="placeholder-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7L8 5Z" /></svg></div><p id="player-placeholder-title">Video sẽ xuất hiện tại đây</p><span id="player-placeholder-hint">Dán liên kết ở phía trên để bắt đầu</span><a id="source-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Mở video gốc ↗</a></div>
+            <div id="youtube-player"></div>
+            <video id="html5-player" controls playsinline preload="metadata" hidden></video>
+            <audio id="dubbing-audio-player" preload="auto"></audio>
+            <audio id="realtime-tts-player" preload="auto"></audio>
+            <div id="subtitle-overlay" class="subtitle-overlay" aria-live="off" hidden><p id="subtitle-original" class="subtitle-original"></p><p id="subtitle-vi" class="subtitle-vi"></p></div>
+          </div>
+          <div class="viewer-controls" aria-label="Tùy chỉnh phụ đề">
+            <label class="toggle-control"><input id="show-original" type="checkbox" checked /><span class="toggle"></span>Hiện câu gốc</label>
+            <label class="range-control"><span>Cỡ chữ</span><input id="font-size" type="range" min="22" max="48" value="32" /><output id="font-size-value" for="font-size">32 px</output></label>
+            <label class="range-control"><span>Nền</span><input id="background-opacity" type="range" min="20" max="95" value="72" /><output id="background-opacity-value" for="background-opacity">72%</output></label>
+          </div>
+          <section id="realtime-panel" class="realtime-panel" aria-labelledby="realtime-title">
+            <div class="realtime-heading"><div><span class="section-index">LIVE</span><h3 id="realtime-title">Dịch trực tiếp</h3></div><span id="realtime-status" class="realtime-status">Chưa bật</span></div>
+            <p id="realtime-hint" class="realtime-hint">Nghe audio từ video HTML5 đang phát; phụ đề xuất hiện từng câu mà không chờ video kết thúc.</p>
+            <div class="realtime-grid">
+              <label>Nguồn<select id="realtime-source-language"><option value="auto">Tự động</option><option value="en">Tiếng Anh</option><option value="zh">Tiếng Trung / Đài Loan</option></select></label>
+              <label>Chế độ<select id="realtime-latency"><option value="fast">Nhanh</option><option value="balanced" selected>Cân bằng</option><option value="accurate">Chính xác</option></select></label>
+            </div>
+            <div class="realtime-options">
+              <label class="toggle-control"><input id="realtime-tts" type="checkbox" /><span class="toggle"></span>Đọc bản dịch tiếng Việt</label>
+              <label class="toggle-control"><input id="realtime-context" type="checkbox" checked /><span class="toggle"></span>Dùng ngữ cảnh hội thoại</label>
+            </div>
+            <div class="realtime-actions"><button id="realtime-start" class="accent-button" type="button">Bắt đầu dịch trực tiếp</button><button id="realtime-pause" class="secondary-button" type="button" hidden>Tạm dừng</button><button id="realtime-stop" class="secondary-button danger-button" type="button" hidden>Dừng</button></div>
+            <div id="realtime-error" class="job-error" hidden></div>
+          </section>
+        </div>
+
+        <aside class="transcript-panel" aria-labelledby="transcript-title">
+          <div class="panel-heading transcript-heading"><div><span class="section-index">02</span><h2 id="transcript-title">Bản dịch</h2></div><span id="cue-count" class="cue-count">0 đoạn</span></div>
+          <div class="transcript-tools">
+            <label class="search-box"><span class="sr-only">Tìm trong phụ đề</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg><input id="search-transcript" type="search" placeholder="Tìm trong phụ đề..." /></label>
+            <div class="download-group">
+              <button id="download-srt" class="format-button" type="button" disabled>SRT</button>
+              <button id="download-vtt" class="format-button" type="button" disabled>VTT</button>
+              <button id="export-mp4" class="format-button accent-button" type="button" disabled>Xuất MP4</button>
+            </div>
+          </div>
+          <div id="export-progress" class="export-progress" hidden><span><i id="export-progress-bar"></i></span><p id="export-progress-text">Đang chuẩn bị video…</p></div>
+          <section id="dubbing-panel" class="dubbing-panel" aria-labelledby="dubbing-title" hidden>
+            <div class="dubbing-heading"><div><span class="section-index">AI</span><h3 id="dubbing-title">Lồng tiếng Việt AI</h3></div><span id="dubbing-status" class="dubbing-status">Sẵn sàng</span></div>
+            <p class="dubbing-intro">Dùng trực tiếp phụ đề tiếng Việt đã dịch, không nhận dạng hoặc dịch lại video.</p>
+            <div class="dubbing-grid">
+              <label>Giọng đọc<select id="dubbing-voice"><option value="vi-VN-HoaiMyNeural">Hoài My · Nữ</option><option value="vi-VN-NamMinhNeural">Nam Minh · Nam</option></select></label>
+              <label>Tốc độ<select id="dubbing-rate"><option value="1" selected>Bình thường 1.0×</option><option value="1.1">Nhanh 1.1×</option><option value="1.2">Nhanh 1.2×</option><option value="1.3">Nhanh 1.3×</option></select></label>
+              <label>Âm lượng giọng<input id="dubbing-voice-volume" type="range" min="0" max="1.5" step="0.05" value="1" /><output id="dubbing-voice-volume-value">100%</output></label>
+              <label>Âm lượng video / âm nền<input id="dubbing-original-volume" type="range" min="0" max="1" step="0.05" value="0.60" /><output id="dubbing-original-volume-value">60%</output></label>
+            </div>
+            <div class="dubbing-options">
+              <label class="toggle-control"><input id="dubbing-preserve-background" type="checkbox" checked /><span class="toggle"></span>Giữ âm thanh nền</label>
+              <label class="toggle-control"><input id="dubbing-include-subtitles" type="checkbox" checked /><span class="toggle"></span>Gắn phụ đề vào file tải về</label>
+              <label>Chế độ<select id="dubbing-mode"><option value="mix">Giữ giọng gốc + giọng Việt</option><option value="background_only">Giảm giọng gốc, giữ âm nền + Việt</option><option value="replace">Chỉ giọng Việt</option><option value="voice_only">Chỉ xuất giọng đọc</option></select></label>
+            </div>
+            <div class="dubbing-actions"><button id="dubbing-start" class="accent-button" type="button">Tạo lồng tiếng</button><button id="dubbing-cancel" class="secondary-button danger-button" type="button" hidden>Hủy lồng tiếng</button><button id="dubbing-play" class="secondary-button" type="button" hidden>Phát giọng gốc + Việt</button><button id="dubbing-play-background" class="secondary-button" type="button" hidden>Phát âm nền + Việt</button><button id="dubbing-stop" class="secondary-button danger-button" type="button" hidden>Dừng lồng tiếng</button><button id="dubbing-download-video" class="format-button" type="button" hidden>Tạo video tải về</button><a id="dubbing-download-subtitled" class="format-button" hidden>Tải video + phụ đề</a><a id="dubbing-download-audio" class="format-button" hidden>Tải audio</a></div>
+            <div id="dubbing-progress" class="dubbing-progress" hidden><span><i id="dubbing-progress-bar"></i></span><p id="dubbing-progress-text">Đang chuẩn bị lồng tiếng…</p></div>
+            <div id="dubbing-error" class="job-error" hidden></div>
+          </section>
+          <div id="transcript-list" class="transcript-list" tabindex="0"><div class="empty-transcript"><span>VI</span><p>Phụ đề sẽ xuất hiện dần ở đây.</p></div></div>
+        </aside>
+      </section>
+
+      <section class="history-section" aria-labelledby="history-title">
+        <div class="history-heading"><div><span class="section-index">03</span><h2 id="history-title">Lịch sử dịch</h2><p>Tiếp tục phiên đang dở, xóa gọn danh sách hoặc khôi phục từ thùng rác.</p></div><div class="history-actions"><button id="show-deleted" class="secondary-button" type="button">Thùng rác</button><button id="refresh-history" class="secondary-button" type="button">Làm mới</button></div></div>
+        <div id="history-list" class="history-list"><div class="history-empty">Chưa có phiên dịch nào.</div></div>
+      </section>
+
+      <section class="privacy-note"><div class="note-icon" aria-hidden="true">i</div><p>Transcript, trạng thái và phụ đề được lưu cục bộ trong SQLite. Với nguồn không cho phát nhúng như Douyin, bản xem nhanh sẽ tải luồng hình/tiếng sau khi dịch xong; MP4 phụ đề cứng chỉ tạo khi bạn chủ động yêu cầu xuất.</p></section>
+    </main>
+
+    <footer><span>VietSub Flow</span><span>Built for learning across languages.</span></footer>
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script src="/static/app.js?v=live-direct-2" defer></script>
+  </body>
+</html>

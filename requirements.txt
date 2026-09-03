@@ -1,0 +1,10 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.34,<1
+youtube-transcript-api>=1.2,<2
+deep-translator>=1.11,<2
+yt-dlp[default]>=2026.7.4
+faster-whisper>=1.2,<2
+imageio-ffmpeg>=0.6,<1
+playwright>=1.55,<2
+lara-sdk>=1,<2
+edge-tts>=7,<8
