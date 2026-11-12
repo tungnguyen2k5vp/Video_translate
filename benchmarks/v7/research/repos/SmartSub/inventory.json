@@ -1,0 +1,60 @@
+{
+  "repo": "buxuku/SmartSub",
+  "files": [
+    {
+      "path": "README.md",
+      "url": "https://github.com/buxuku/SmartSub/blob/main/README.md",
+      "bytes": 34185
+    },
+    {
+      "path": "LICENSE",
+      "url": "https://github.com/buxuku/SmartSub/blob/main/LICENSE",
+      "bytes": 1070
+    },
+    {
+      "path": "main/helpers/engines/fasterWhisperEngine.ts",
+      "url": "https://github.com/buxuku/SmartSub/blob/main/main/helpers/engines/fasterWhisperEngine.ts",
+      "bytes": 19745
+    },
+    {
+      "path": "main/helpers/engines/whisperAudioInput.ts",
+      "url": "https://github.com/buxuku/SmartSub/blob/main/main/helpers/engines/whisperAudioInput.ts",
+      "bytes": 6683
+    },
+    {
+      "path": "main/helpers/fasterWhisperModelCatalog.ts",
+      "url": "https://github.com/buxuku/SmartSub/blob/main/main/helpers/fasterWhisperModelCatalog.ts",
+      "bytes": 972
+    },
+    {
+      "path": "main/helpers/fasterWhisperModelDownloader.ts",
+      "url": "https://github.com/buxuku/SmartSub/blob/main/main/helpers/fasterWhisperModelDownloader.ts",
+      "bytes": 21157
+    },
+    {
+      "path": "main/translate/utils/batchConcurrency.ts",
+      "url": "https://raw.githubusercontent.com/buxuku/SmartSub/main/main/translate/utils/batchConcurrency.ts",
+      "bytes": 5864
+    },
+    {
+      "path": "main/translate/utils/providerRequestScheduler.ts",
+      "url": "https://raw.githubusercontent.com/buxuku/SmartSub/main/main/translate/utils/providerRequestScheduler.ts",
+      "bytes": 2003
+    },
+    {
+      "path": "main/translate/services/providerFallback.ts",
+      "url": "https://raw.githubusercontent.com/buxuku/SmartSub/main/main/translate/services/providerFallback.ts",
+      "bytes": 7207
+    }
+  ],
+  "errors": [],
+  "branch": "main",
+  "license": {
+    "key": "mit",
+    "name": "MIT License",
+    "spdx_id": "MIT",
+    "url": "https://api.github.com/licenses/mit",
+    "node_id": "MDc6TGljZW5zZTEz"
+  },
+  "pushed_at": "2026-10-22T05:31:33Z"
+}

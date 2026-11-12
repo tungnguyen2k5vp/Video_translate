@@ -1,0 +1,33 @@
+﻿{
+    "id":  "35404a93c3e54762a8f82adb5118b92d",
+    "status":  "COMPLETED",
+    "step":  "COMPLETED",
+    "completed_segments":  232,
+    "total_segments":  232,
+    "provider_used":  "local",
+    "error_code":  null,
+    "error_message":  null,
+    "metrics":  {
+                    "overlap_units":  0,
+                    "overlap_queue_peak":  0,
+                    "overlap_window_peak":  0,
+                    "overlap_translation_seconds":  0.0,
+                    "overlap_error":  [
+
+                                      ],
+                    "retry_count":  1,
+                    "translation_units":  158,
+                    "cache_hits":  0,
+                    "provider_requests":  80,
+                    "refinement_requests":  0,
+                    "providers_used":  [
+                                           "local"
+                                       ],
+                    "transcript_seconds":  0.035,
+                    "translation_seconds":  13.471,
+                    "subtitle_qa_seconds":  2.71,
+                    "pipeline_wall_seconds":  16.216,
+                    "translated_cues":  232,
+                    "pipeline_version":  "vietsub-flow-v6"
+                }
+}

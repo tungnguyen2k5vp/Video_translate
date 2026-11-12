@@ -1,5 +1,15 @@
 # VietSub Flow
 
+## V7 notes
+
+- Auto ASR selects CUDA only when the required runtime is available; otherwise it safely uses CPU int8.
+- All translation profiles use utterances. Context is bounded by `TRANSLATION_CONTEXT_MAX_CHARS` (default 1200, ceiling 2400); only contextual providers receive the context prompt. Existing cue timestamps are preserved.
+- Unit cache keys include languages, provider/model, glossary, profile, strategy version, and context hash. Manual subtitle edits are locked.
+- Optional OpenAI-compatible contextual provider uses `CONTEXTUAL_LLM_BASE_URL`, `CONTEXTUAL_LLM_MODEL`, and optional `CONTEXTUAL_LLM_API_KEY`.
+- Run `python -m pytest -q`, `node --check app/static/app.js` and `python scripts/check_v7_browser.py` for regression checks. Browser checks require Playwright and Edge, use temporary data and make no external provider calls.
+- Run `python scripts/benchmark_v7.py --output benchmarks/v7/translation-after.json` for the deterministic mock workload, or `python scripts/benchmark_pipeline.py --label v7-after`; add `--audio <file> --audio-seconds 15` for a bounded local ASR measurement.
+- See [V7 report](V7_BIG_UPDATE_REPORT.md) and [reference research](docs/V7_REFERENCE_RESEARCH.md) for measured results and remaining limitations.
+
 Ứng dụng web cục bộ để dịch video tiếng Anh hoặc tiếng Trung từ YouTube, TikTok, Douyin, Facebook và các nguồn được yt-dlp hỗ trợ; xem phụ đề đồng bộ và xuất MP4 có phụ đề.
 
 ## Tính năng
@@ -13,7 +23,7 @@
 - Dịch theo batch có concurrency giới hạn, exponential backoff, timeout và chỉ chạy lại đoạn còn thiếu.
 - Bộ máy dịch: Lara, YouTube Auto-translate, Google Translate và iFlytek.
 - Tải phụ đề SRT/VTT; chỉ tải và render video khi người dùng yêu cầu xuất MP4.
-- Giao diện tối, xanh neon, responsive; tùy chỉnh font/nền không kích hoạt dịch hoặc render lại.
+- Giao diện Light-first và Dark theme, responsive; tùy chỉnh font/nền không kích hoạt dịch hoặc render lại.
 - Chế độ **Dịch trực tiếp** cho video HTML5 do tool phát: capture audio, VAD, Faster-Whisper, WebSocket, phụ đề Việt và TTS Việt tùy chọn. YouTube iframe không cho website đọc audio do chính sách cross-origin; với YouTube tool vẫn ưu tiên caption/luồng offline hiện có.
 
 ## Cài đặt
@@ -94,6 +104,7 @@ Cache transcript dùng nền tảng, URL, ngôn ngữ nguồn và phiên bản p
 - `GET /api/v1/jobs/{id}`: trạng thái.
 - `GET /api/v1/jobs/{id}/events`: SSE real-time.
 - `POST /api/v1/jobs/{id}/resume`: tiếp tục/thử lại.
+- `POST /api/v1/jobs/{id}/pause`: tạm dừng và giữ checkpoint.
 - `POST /api/v1/jobs/{id}/cancel`: hủy.
 - `GET /api/v1/jobs/{id}/subtitles.srt|vtt`: tải phụ đề.
 - `POST /api/v1/jobs/{id}/export`: bắt đầu xuất MP4.
@@ -105,6 +116,78 @@ Tài liệu tương tác: `http://127.0.0.1:8000/api/docs`.
 ## Kiểm thử
 
 ```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 node --check app\static\app.js
 ```
+
+## Nâng cấp kiến trúc V2
+
+- Migration SQLite tập trung tại `app/migrations.py`, dùng `PRAGMA user_version`; trước migration tạo bản sao bằng SQLite Backup API trong `data/backups/` và chạy integrity check. Migration chỉ thêm cột/bảng, không đổi ID hoặc xóa dữ liệu cũ.
+- `app/asr.py` cung cấp backend mặc định Faster-Whisper và backend WhisperX chính xác cao (optional). Model được lazy-load; app vẫn khởi động nếu thiếu WhisperX, pyannote hoặc audio-separator.
+- Subtitle Engine V2 chuẩn hóa xuống dòng CJK/Latin và lưu QA `TOO_FAST`, `TOO_LONG`, `OVERLAP`, `EMPTY_TRANSLATION`, `TIMING_SUSPICIOUS` theo từng cue mà không tự ý sửa timestamp.
+- Translation Memory và Glossary dùng khóa gồm provider/model, cặp ngôn ngữ, nội dung chuẩn hóa và hash glossary. Thuật ngữ có thể được giữ nguyên hoặc ép bản dịch mong muốn.
+- Realtime WebSocket protocol v2 dùng rolling audio buffer, VAD, sliding context, thứ tự sự kiện, chống chunk trùng/cũ, loại phần câu lặp và giữ phiên trong thời gian ngắn để tự reconnect.
+- Speaker metadata, tên hiển thị và voice mapping được lưu trong SQLite. Diarization chỉ bật khi WhisperX, token Hugging Face và model agreement đã sẵn sàng.
+- Dubbing có Edge TTS, cache theo giọng/text/tốc độ, time-fit, chống đè segment, limiter; chế độ AI tách nền dùng `audio-separator` là optional và cache theo hash audio/model.
+- `/api/v1/capabilities` phản ánh tính năng thực sự dùng được mà không tải model lớn; UI tự khóa lựa chọn optional chưa cài.
+
+Các API bổ sung:
+
+- `GET /api/v1/capabilities`, `GET /api/v1/providers`, `GET /api/v1/voices`.
+- `GET|PUT /api/v1/jobs/{job_id}/speakers...` và gán speaker cho cue.
+- `GET /api/v1/jobs/{job_id}/qa`.
+- `GET /api/v1/glossary`, `POST /api/v1/glossary/terms`, `DELETE /api/v1/glossary/terms/{term_id}`.
+
+### Tính năng optional
+
+WhisperX/diarization:
+
+```powershell
+python -m pip install whisperx
+$env:ASR_BACKEND="whisperx_precision"
+$env:ENABLE_DIARIZATION="true"
+$env:HF_TOKEN="token-do-ban-cung-cap"
+.\start.ps1
+```
+
+Bạn phải tự chấp nhận điều khoản model pyannote trên Hugging Face. Token không được ghi vào source hoặc log.
+
+AI vocal/background separation:
+
+```powershell
+python -m pip install audio-separator
+$env:ENABLE_AI_STEM_SEPARATION="true"
+.\start.ps1
+```
+
+Model tách stem chỉ được tải khi người dùng chủ động chọn chế độ AI. Máy CPU yếu nên tiếp tục dùng `Lightweight vocal reduction`.
+
+### Cấu hình V2
+
+Xem toàn bộ giá trị an toàn trong `.env.example`. Các nhóm chính là `ASR_BACKEND`, `WHISPER_DEVICE`, `WHISPER_COMPUTE_TYPE`, `ENABLE_WORD_ALIGNMENT`, `ENABLE_DIARIZATION`, `REALTIME_*`, `SUBTITLE_*`, `ENABLE_AI_STEM_SEPARATION`, `STEM_MODEL` và `STEM_DEVICE`.
+
+Chi tiết migration, kiểm thử, giới hạn và khả năng tương thích nằm trong `UPGRADE_REPORT.md`.
+
+### V7.1
+
+Edge TTS được pin ở 7.3.1. CUDA trên Windows có thể cài riêng bằng
+`.\.venv\Scripts\python.exe -m pip install -r requirements-cuda.txt`;
+app chỉ thêm thư viện trong venv vào DLL search path/PATH của process.
+Không cần đổi driver hoặc CUDA toàn máy trên cấu hình đã kiểm chứng.
+
+ASR/translation overlap đã triển khai nhưng mặc định tắt vì mẫu ngắn làm tăng
+request và thời gian chạy. Bật bằng `$env:ENABLE_ASR_TRANSLATION_OVERLAP='true'`
+trước `start.ps1`. Queue mặc định 3 unit, có backpressure và pause/resume.
+Realtime giữ rolling utterance, phát partial thật và chỉ dịch final; giới hạn
+commit FAST/BALANCED/ACCURATE là 5/8/12 giây, cộng tối đa một chunk 10 giây.
+
+Health phân biệt `not_checked`, `not_configured`, `available`, `degraded`,
+`unavailable`. Trạng thái provider là quan sát trong process hiện tại;
+health endpoint không tự gọi mạng hoặc xác minh credentials có tính phí.
+Google 429 giữ checkpoint và áp dụng cooldown, không đảm bảo endpoint công
+khai sẽ hết giới hạn. Có thể cấu hình Lara/iFlytek hoặc adapter contextual
+OpenAI-compatible trong `.env.example` bằng tài khoản của bạn; app không bật billing.
+
+Kết quả đo và cách chạy lại nằm trong `V7_1_BLOCKER_RESOLUTION_REPORT.md`.

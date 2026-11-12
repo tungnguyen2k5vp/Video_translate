@@ -1,0 +1,91 @@
+{
+  "integrity": "ok",
+  "schema": 4,
+  "tables": {
+    "bookmarks": {
+      "before": 0,
+      "after": 0,
+      "identical": true
+    },
+    "cues": {
+      "before": 13968,
+      "after": 13968,
+      "identical": true
+    },
+    "dubbing_jobs": {
+      "before": 7,
+      "after": 7,
+      "identical": true
+    },
+    "dubbing_segments": {
+      "before": 1854,
+      "after": 1854,
+      "identical": true
+    },
+    "glossary": {
+      "before": 0,
+      "after": 0,
+      "identical": true
+    },
+    "glossary_terms": {
+      "before": 0,
+      "after": 0,
+      "identical": true
+    },
+    "job_events": {
+      "before": 0,
+      "after": 0,
+      "identical": true
+    },
+    "job_metrics": {
+      "before": 2,
+      "after": 2,
+      "identical": true
+    },
+    "jobs": {
+      "before": 41,
+      "after": 41,
+      "identical": true
+    },
+    "saved_phrases": {
+      "before": 0,
+      "after": 0,
+      "identical": true
+    },
+    "speakers": {
+      "before": 0,
+      "after": 0,
+      "identical": true
+    },
+    "sqlite_sequence": {
+      "before": 0,
+      "after": 0,
+      "identical": true
+    },
+    "transcript_cache": {
+      "before": 23,
+      "after": 23,
+      "identical": true
+    },
+    "translation_cache": {
+      "before": 6869,
+      "after": 6869,
+      "identical": true
+    },
+    "translation_memory": {
+      "before": 0,
+      "after": 0,
+      "identical": true
+    },
+    "translation_unit_cache": {
+      "before": 63,
+      "after": 63,
+      "identical": true
+    },
+    "tts_cache": {
+      "before": 263,
+      "after": 263,
+      "identical": true
+    }
+  }
+}

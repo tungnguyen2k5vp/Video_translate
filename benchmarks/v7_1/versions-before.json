@@ -1,0 +1,7 @@
+{
+  "edge-tts": "7.2.8",
+  "faster-whisper": "1.2.1",
+  "ctranslate2": "4.8.1",
+  "deep-translator": "1.11.4",
+  "aiohttp": "3.14.3"
+}

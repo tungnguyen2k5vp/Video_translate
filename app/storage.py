@@ -9,6 +9,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
+from app.migrations import SCHEMA_VERSION, backup_before_migration, migrate
+
 
 PIPELINE_VERSION = os.getenv("PIPELINE_VERSION", "vietsub-flow-v6")
 APP_ROOT = Path(__file__).resolve().parents[1]
@@ -39,6 +41,11 @@ class JobStorage:
                 return
             self.database_path.parent.mkdir(parents=True, exist_ok=True)
             with self._connect() as connection:
+                existing_version = int(connection.execute("PRAGMA user_version").fetchone()[0])
+                if existing_version > SCHEMA_VERSION:
+                    raise RuntimeError("Database schema is newer than this application.")
+                if existing_version < SCHEMA_VERSION:
+                    backup_before_migration(self.database_path)
                 connection.execute("PRAGMA journal_mode=WAL")
                 connection.executescript(
                     """
@@ -78,6 +85,7 @@ class JobStorage:
                         preview_path TEXT,
                         preview_error TEXT,
                         deleted_at TEXT,
+                        quality_profile TEXT NOT NULL DEFAULT 'balanced',
                         created_at TEXT NOT NULL,
                         started_at TEXT,
                         updated_at TEXT NOT NULL,
@@ -188,39 +196,7 @@ class JobStorage:
                     );
                     """
                 )
-                columns = {
-                    row["name"]
-                    for row in connection.execute("PRAGMA table_info(jobs)").fetchall()
-                }
-                if "source_platform" not in columns:
-                    connection.execute(
-                        "ALTER TABLE jobs ADD COLUMN source_platform TEXT NOT NULL DEFAULT 'youtube'"
-                    )
-                migrations = {
-                    "preview_status": "ALTER TABLE jobs ADD COLUMN preview_status TEXT NOT NULL DEFAULT 'NOT_STARTED'",
-                    "preview_progress": "ALTER TABLE jobs ADD COLUMN preview_progress REAL NOT NULL DEFAULT 0",
-                    "preview_path": "ALTER TABLE jobs ADD COLUMN preview_path TEXT",
-                "preview_error": "ALTER TABLE jobs ADD COLUMN preview_error TEXT",
-                "deleted_at": "ALTER TABLE jobs ADD COLUMN deleted_at TEXT",
-                }
-                for column, statement in migrations.items():
-                    if column not in columns:
-                        connection.execute(statement)
-                dubbing_columns = {
-                    row["name"]
-                    for row in connection.execute("PRAGMA table_info(dubbing_jobs)").fetchall()
-                }
-                dubbing_migrations = {
-                    "render_status": "ALTER TABLE dubbing_jobs ADD COLUMN render_status TEXT NOT NULL DEFAULT 'NOT_STARTED'",
-                    "render_progress": "ALTER TABLE dubbing_jobs ADD COLUMN render_progress REAL NOT NULL DEFAULT 0",
-                    "render_error": "ALTER TABLE dubbing_jobs ADD COLUMN render_error TEXT",
-                }
-                for column, statement in dubbing_migrations.items():
-                    if column not in dubbing_columns:
-                        connection.execute(statement)
-                connection.execute(
-                    "CREATE INDEX IF NOT EXISTS idx_jobs_deleted_updated ON jobs(deleted_at, updated_at DESC)"
-                )
+                migrate(connection, self.database_path, backed_up=True)
             self._initialized = True
 
     @contextmanager
@@ -301,6 +277,7 @@ class JobStorage:
         provider: str,
         auto_transcribe: bool,
         source_platform: str = "youtube",
+        quality_profile: str = "balanced",
     ) -> dict[str, Any]:
         job_id = uuid.uuid4().hex
         now = utc_now()
@@ -310,8 +287,8 @@ class JobStorage:
                 INSERT INTO jobs (
                     id, signature, pipeline_version, video_id, video_url, source_platform,
                     source_language_requested, target_language, provider_requested,
-                    auto_transcribe, status, step, progress, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'QUEUED', 'VALIDATING_SOURCE', 0, ?, ?)
+                    auto_transcribe, quality_profile, status, step, progress, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'QUEUED', 'VALIDATING_SOURCE', 0, ?, ?)
                 """,
                 (
                     job_id,
@@ -324,6 +301,7 @@ class JobStorage:
                     target_language,
                     provider,
                     int(auto_transcribe),
+                    quality_profile,
                     now,
                     now,
                 ),
@@ -446,6 +424,7 @@ class JobStorage:
                     duration = excluded.duration,
                     original_text = excluded.original_text,
                     translated_text = CASE
+                        WHEN cues.manual_translation = 1 THEN cues.translated_text
                         WHEN excluded.translated_text <> '' THEN excluded.translated_text
                         ELSE cues.translated_text
                     END,
@@ -462,34 +441,370 @@ class JobStorage:
                 ),
             )
 
-    def set_cue_translation(self, job_id: str, cue_index: int, translated_text: str) -> None:
+    def set_cue_translation(self, job_id: str, cue_index: int, translated_text: str, *, manual: bool | None = None, unit_id: str | None = None, metadata: dict[str, Any] | None = None, force: bool = False) -> None:
         with self._connect() as connection:
+            assignments = ["translated_text = ?", "updated_at = ?"]
+            values: list[Any] = [translated_text, utc_now()]
+            if manual is not None:
+                assignments.append("manual_translation = ?")
+                values.append(int(bool(manual)))
+            if unit_id is not None:
+                assignments.append("translation_unit_id = ?")
+                values.append(unit_id)
+            if metadata is not None:
+                assignments.append("translation_metadata = ?")
+                values.append(json.dumps(metadata, ensure_ascii=False))
+            where = "WHERE job_id = ? AND cue_index = ?"
+            if not force:
+                where += " AND manual_translation = 0"
+            values.extend([job_id, cue_index])
             connection.execute(
-                """
-                UPDATE cues SET translated_text = ?, updated_at = ?
-                WHERE job_id = ? AND cue_index = ?
-                """,
-                (translated_text, utc_now(), job_id, cue_index),
+                f"UPDATE cues SET {', '.join(assignments)} {where}", values,
             )
+            if manual is not None:
+                connection.execute("UPDATE jobs SET export_status='NOT_STARTED',export_progress=0 WHERE id=?", (job_id,))
 
-    def get_cues(self, job_id: str, after: int = -1) -> list[dict[str, Any]]:
+    def update_cue_translation(self, job_id: str, cue_index: int, translated_text: str, *, locked: bool = True) -> None:
+        self.set_cue_translation(job_id, cue_index, translated_text, manual=locked, force=True)
+
+    def fill_unit_translations(self, job_id: str, unit_id: str, parts: list[tuple[int, str]], metadata: dict[str, Any]) -> int:
+        """Commit one unit atomically; edits made during a request win."""
+        changed = 0
+        with self._connect() as connection:
+            for cue_index, text in parts:
+                if not text.strip():
+                    continue
+                result = connection.execute(
+                    """UPDATE cues SET translated_text=?, translation_unit_id=?, translation_metadata=?, updated_at=?
+                       WHERE job_id=? AND cue_index=? AND manual_translation=0 AND translated_text=''""",
+                    (text, unit_id, json.dumps(metadata, ensure_ascii=False), utc_now(), job_id, cue_index),
+                )
+                changed += result.rowcount
+        return changed
+
+    def clear_cue_translation_lock(self, job_id: str, cue_index: int) -> None:
+        with self._connect() as connection:
+            connection.execute("UPDATE cues SET manual_translation=0, updated_at=? WHERE job_id=? AND cue_index=?", (utc_now(), job_id, cue_index))
+
+    def get_cues(self, job_id: str, after: int = -1, through: int = 9223372036854775807) -> list[dict[str, Any]]:
         with self._connect() as connection:
             rows = connection.execute(
                 """
-                SELECT cue_index, start, duration, original_text, translated_text
-                FROM cues WHERE job_id = ? AND cue_index > ? ORDER BY cue_index
+                SELECT cue_index, start, duration, original_text, translated_text,
+                       speaker_id, qa_status, qa_warnings, words_json,
+                       manual_translation, translation_unit_id, translation_metadata
+                FROM cues WHERE job_id = ? AND cue_index > ? AND cue_index <= ? ORDER BY cue_index
                 """,
-                (job_id, int(after)),
+                (job_id, int(after), int(through)),
+            ).fetchall()
+        return [
+            {
+                **dict(row),
+                "qa_warnings": json.loads(row["qa_warnings"] or "[]"),
+                "words": json.loads(row["words_json"]) if row["words_json"] else None,
+                "manual_translation": bool(row["manual_translation"]),
+                "translation_metadata": json.loads(row["translation_metadata"] or "{}"),
+            }
+            for row in rows
+        ]
+
+    def set_cue_qa(self, job_id: str, cue_index: int, status: str, warnings: list[str]) -> None:
+        with self._connect() as connection:
+            connection.execute(
+                "UPDATE cues SET qa_status=?, qa_warnings=?, updated_at=? WHERE job_id=? AND cue_index=?",
+                (status, json.dumps(warnings), utc_now(), job_id, cue_index),
+            )
+
+    def set_cue_speaker(self, job_id: str, cue_index: int, speaker_id: str | None) -> None:
+        with self._connect() as connection:
+            connection.execute(
+                "UPDATE cues SET speaker_id=?, updated_at=? WHERE job_id=? AND cue_index=?",
+                (speaker_id, utc_now(), job_id, cue_index),
+            )
+
+    def set_cue_words(self, job_id: str, cue_index: int, words: list[dict[str, Any]]) -> None:
+        with self._connect() as connection:
+            connection.execute(
+                "UPDATE cues SET words_json=?, updated_at=? WHERE job_id=? AND cue_index=?",
+                (json.dumps(words, ensure_ascii=False), utc_now(), job_id, cue_index),
+            )
+
+    def update_cue_timing(self, job_id: str, cue_index: int, start: float, duration: float) -> None:
+        if start < 0 or duration <= 0:
+            raise ValueError("Thời gian bắt đầu và thời lượng phải lớn hơn 0.")
+        with self._connect() as connection:
+            connection.execute(
+                "UPDATE cues SET start=?, duration=?, updated_at=? WHERE job_id=? AND cue_index=?",
+                (float(start), float(duration), utc_now(), job_id, int(cue_index)),
+            )
+            connection.execute("UPDATE jobs SET export_status='NOT_STARTED',export_progress=0 WHERE id=?", (job_id,))
+
+    def split_cue(
+        self,
+        job_id: str,
+        cue_index: int,
+        split_time: float,
+        first_original: str,
+        second_original: str,
+        first_translated: str = "",
+        second_translated: str = "",
+    ) -> list[dict[str, Any]]:
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT * FROM cues WHERE job_id=? AND cue_index=?",
+                (job_id, cue_index),
+            ).fetchone()
+            if not row:
+                raise KeyError("Không tìm thấy dòng phụ đề.")
+
+            orig_start = float(row["start"])
+            orig_duration = float(row["duration"])
+            orig_end = orig_start + orig_duration
+
+            if not (orig_start + 0.2 <= split_time <= orig_end - 0.2):
+                raise ValueError("Thời điểm tách phải nằm giữa thời gian bắt đầu và kết thúc của câu.")
+
+            if not first_original.strip() or not second_original.strip():
+                orig_words = row["original_text"].split()
+                mid = max(1, len(orig_words) // 2)
+                first_original = " ".join(orig_words[:mid])
+                second_original = " ".join(orig_words[mid:]) or first_original
+
+            if not first_translated.strip() and not second_translated.strip() and row["translated_text"]:
+                trans_words = row["translated_text"].split()
+                mid = max(1, len(trans_words) // 2)
+                first_translated = " ".join(trans_words[:mid])
+                second_translated = " ".join(trans_words[mid:]) or first_translated
+
+            first_dur = round(split_time - orig_start, 3)
+            second_dur = round(orig_end - split_time, 3)
+            now = utc_now()
+
+            # Shift subsequent cues by +1 safely via negative temporary IDs
+            connection.execute(
+                "UPDATE cues SET cue_index = -cue_index WHERE job_id = ? AND cue_index > ?",
+                (job_id, cue_index),
+            )
+            connection.execute(
+                "UPDATE cues SET cue_index = (-cue_index) + 1 WHERE job_id = ? AND cue_index < 0",
+                (job_id,),
+            )
+
+            # Update first half
+            connection.execute(
+                """UPDATE cues SET duration=?, original_text=?, translated_text=?, manual_translation=1, words_json=NULL, translation_unit_id=NULL, translation_metadata='{}', updated_at=?
+                   WHERE job_id=? AND cue_index=?""",
+                (first_dur, first_original.strip(), first_translated.strip(), now, job_id, cue_index),
+            )
+            # Insert second half
+            connection.execute(
+                """INSERT INTO cues(job_id, cue_index, start, duration, original_text, translated_text, speaker_id, manual_translation, updated_at)
+                   VALUES(?, ?, ?, ?, ?, ?, ?, 1, ?)""",
+                (job_id, cue_index + 1, split_time, second_dur, second_original.strip(), second_translated.strip(), row["speaker_id"], now),
+            )
+            connection.execute(
+                "UPDATE jobs SET total_segments = total_segments + 1, export_status='NOT_STARTED',export_progress=0, updated_at=? WHERE id=?",
+                (now, job_id),
+            )
+        return self.get_cues(job_id)
+
+    def merge_cues(self, job_id: str, cue_index: int) -> list[dict[str, Any]]:
+        with self._connect() as connection:
+            c1 = connection.execute("SELECT * FROM cues WHERE job_id=? AND cue_index=?", (job_id, cue_index)).fetchone()
+            c2 = connection.execute("SELECT * FROM cues WHERE job_id=? AND cue_index=?", (job_id, cue_index + 1)).fetchone()
+            if not c1 or not c2:
+                raise KeyError("Cần 2 câu phụ đề liền kề để gộp.")
+
+            combined_start = float(c1["start"])
+            combined_end = max(float(c1["start"]) + float(c1["duration"]), float(c2["start"]) + float(c2["duration"]))
+            combined_duration = round(combined_end - combined_start, 3)
+
+            combined_orig = f"{c1['original_text']} {c2['original_text']}".strip()
+            combined_trans = f"{c1['translated_text']} {c2['translated_text']}".strip()
+            now = utc_now()
+
+            # Update cue1
+            connection.execute(
+                """UPDATE cues SET duration=?, original_text=?, translated_text=?, manual_translation=1, words_json=NULL, translation_unit_id=NULL, translation_metadata='{}', updated_at=?
+                   WHERE job_id=? AND cue_index=?""",
+                (combined_duration, combined_orig, combined_trans, now, job_id, cue_index),
+            )
+            # Delete cue2
+            connection.execute("DELETE FROM cues WHERE job_id=? AND cue_index=?", (job_id, cue_index + 1))
+
+            # Shift subsequent cues down by 1 safely via negative temporary IDs
+            connection.execute(
+                "UPDATE cues SET cue_index = -cue_index WHERE job_id = ? AND cue_index > ?",
+                (job_id, cue_index + 1),
+            )
+            connection.execute(
+                "UPDATE cues SET cue_index = (-cue_index) - 1 WHERE job_id = ? AND cue_index < 0",
+                (job_id,),
+            )
+            connection.execute(
+                "UPDATE jobs SET total_segments = MAX(1, total_segments - 1), export_status='NOT_STARTED',export_progress=0, updated_at=? WHERE id=?",
+                (now, job_id),
+            )
+        return self.get_cues(job_id)
+
+    def get_bookmarks(self, job_id: str) -> list[dict[str, Any]]:
+        with self._connect() as connection:
+            rows = connection.execute(
+                "SELECT * FROM bookmarks WHERE job_id = ? ORDER BY timestamp ASC",
+                (job_id,),
             ).fetchall()
         return [dict(row) for row in rows]
 
-    def count_translated_cues(self, job_id: str) -> int:
+    def add_bookmark(self, job_id: str, timestamp: float, label: str, note: str = "") -> dict[str, Any]:
+        bm_id = str(uuid.uuid4())[:8]
+        now = utc_now()
+        with self._connect() as connection:
+            connection.execute(
+                "INSERT INTO bookmarks(id, job_id, timestamp, label, note, created_at) VALUES(?, ?, ?, ?, ?, ?)",
+                (bm_id, job_id, float(timestamp), label.strip(), note.strip(), now),
+            )
+        return {"id": bm_id, "job_id": job_id, "timestamp": float(timestamp), "label": label.strip(), "note": note.strip(), "created_at": now}
+
+    def delete_bookmark(self, bookmark_id: str) -> bool:
+        with self._connect() as connection:
+            cursor = connection.execute("DELETE FROM bookmarks WHERE id = ?", (bookmark_id,))
+            return cursor.rowcount > 0
+
+    def get_saved_phrases(self) -> list[dict[str, Any]]:
+        with self._connect() as connection:
+            rows = connection.execute(
+                "SELECT * FROM saved_phrases ORDER BY created_at DESC",
+            ).fetchall()
+        return [dict(row) for row in rows]
+
+    def add_saved_phrase(self, source_text: str, translated_text: str, job_id: str | None = None, timestamp: float | None = None, note: str = "") -> dict[str, Any]:
+        phrase_id = str(uuid.uuid4())[:8]
+        now = utc_now()
+        with self._connect() as connection:
+            connection.execute(
+                "INSERT INTO saved_phrases(id, job_id, source_text, translated_text, timestamp, note, created_at) VALUES(?, ?, ?, ?, ?, ?, ?)",
+                (phrase_id, job_id, source_text.strip(), translated_text.strip(), float(timestamp) if timestamp is not None else None, note.strip(), now),
+            )
+        return {
+            "id": phrase_id,
+            "job_id": job_id,
+            "source_text": source_text.strip(),
+            "translated_text": translated_text.strip(),
+            "timestamp": float(timestamp) if timestamp is not None else None,
+            "note": note.strip(),
+            "created_at": now,
+        }
+
+    def delete_saved_phrase(self, phrase_id: str) -> bool:
+        with self._connect() as connection:
+            cursor = connection.execute("DELETE FROM saved_phrases WHERE id = ?", (phrase_id,))
+            return cursor.rowcount > 0
+
+    def upsert_speaker(self, job_id: str, speaker_id: str, label: str, voice: str | None = None) -> None:
+        now = utc_now()
+        with self._connect() as connection:
+            connection.execute(
+                """INSERT INTO speakers(job_id,speaker_id,label,voice,created_at,updated_at)
+                   VALUES(?,?,?,?,?,?) ON CONFLICT(job_id,speaker_id) DO UPDATE SET
+                   label=excluded.label, voice=excluded.voice, updated_at=excluded.updated_at""",
+                (job_id, speaker_id, label, voice, now, now),
+            )
+
+    def list_speakers(self, job_id: str) -> list[dict[str, Any]]:
+        with self._connect() as connection:
+            rows = connection.execute(
+                "SELECT speaker_id,label,voice FROM speakers WHERE job_id=? ORDER BY speaker_id",
+                (job_id,),
+            ).fetchall()
+        return [dict(row) for row in rows]
+
+    def add_glossary_term(
+        self, source_language: str, target_language: str,
+        source_term: str, preferred_translation: str,
+        *, do_not_translate: bool = False, case_sensitive: bool = False,
+    ) -> dict[str, Any]:
+        glossary_id = stable_hash(source_language, target_language)
+        term_id = uuid.uuid4().hex
+        now = utc_now()
+        with self._connect() as connection:
+            connection.execute(
+                """INSERT INTO glossary(id,name,source_language,target_language,created_at,updated_at)
+                   VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET
+                   version=glossary.version+1, updated_at=excluded.updated_at""",
+                (glossary_id, f"{source_language} -> {target_language}",
+                 source_language, target_language, now, now),
+            )
+            connection.execute(
+                """INSERT INTO glossary_terms
+                   (id,glossary_id,source_term,preferred_translation,do_not_translate,case_sensitive,updated_at)
+                   VALUES(?,?,?,?,?,?,?)""",
+                (term_id, glossary_id, source_term, preferred_translation,
+                 int(do_not_translate), int(case_sensitive), now),
+            )
+        return {"id": term_id, "source_term": source_term,
+                "preferred_translation": preferred_translation,
+                "do_not_translate": do_not_translate, "case_sensitive": case_sensitive}
+
+    def list_glossary_terms(self, source_language: str, target_language: str) -> list[dict[str, Any]]:
+        with self._connect() as connection:
+            rows = connection.execute(
+                """SELECT t.id,t.source_term,t.preferred_translation,t.do_not_translate,t.case_sensitive
+                   FROM glossary_terms t JOIN glossary g ON g.id=t.glossary_id
+                   WHERE g.source_language=? AND g.target_language=?
+                   ORDER BY length(t.source_term) DESC,t.id""",
+                (source_language, target_language),
+            ).fetchall()
+        return [{**dict(row), "do_not_translate": bool(row["do_not_translate"]),
+                 "case_sensitive": bool(row["case_sensitive"])} for row in rows]
+
+    def delete_glossary_term(self, term_id: str) -> bool:
         with self._connect() as connection:
             row = connection.execute(
-                "SELECT COUNT(*) AS count FROM cues WHERE job_id = ? AND translated_text <> ''",
-                (job_id,),
+                "SELECT glossary_id FROM glossary_terms WHERE id=?", (term_id,)
             ).fetchone()
-        return int(row["count"])
+            if not row:
+                return False
+            connection.execute("DELETE FROM glossary_terms WHERE id=?", (term_id,))
+            connection.execute(
+                "UPDATE glossary SET version=version+1,updated_at=? WHERE id=?",
+                (utc_now(), row["glossary_id"]),
+            )
+        return True
+
+    def glossary_hash(self, source_language: str, target_language: str) -> str:
+        terms = self.list_glossary_terms(source_language, target_language)
+        return stable_hash(terms) if terms else ""
+
+    def get_translation_memory(self, cache_key: str) -> str | None:
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT translated_text FROM translation_memory WHERE cache_key=?",
+                (cache_key,),
+            ).fetchone()
+        return str(row["translated_text"]) if row else None
+
+    def put_translation_memory(
+        self, cache_key: str, source_language: str, target_language: str,
+        provider: str, model: str, glossary_hash: str,
+        normalized_text: str, translated_text: str,
+    ) -> None:
+        now = utc_now()
+        with self._connect() as connection:
+            connection.execute(
+                """INSERT INTO translation_memory
+                   (cache_key,source_language,target_language,provider,model,glossary_hash,
+                    normalized_text,translated_text,created_at,updated_at)
+                   VALUES(?,?,?,?,?,?,?,?,?,?)
+                   ON CONFLICT(cache_key) DO UPDATE SET
+                   translated_text=excluded.translated_text,updated_at=excluded.updated_at""",
+                (cache_key, source_language, target_language, provider, model,
+                 glossary_hash, normalized_text, translated_text, now, now),
+            )
+
+    def count_translated_cues(self, job_id: str) -> int:
+        with self._connect() as connection:
+            return sum(bool(row[0].strip()) for row in connection.execute(
+                "SELECT translated_text FROM cues WHERE job_id = ?", (job_id,)))
 
     def get_transcript_cache(self, cache_key: str) -> dict[str, Any] | None:
         with self._connect() as connection:
@@ -535,6 +850,30 @@ class JobStorage:
                 (cache_key,),
             ).fetchone()
         return str(row["translated_text"]) if row else None
+
+    def get_translation_unit_cache(self, cache_key: str) -> str | None:
+        with self._connect() as connection:
+            row = connection.execute("SELECT translated_text FROM translation_unit_cache WHERE cache_key=?", (cache_key,)).fetchone()
+        return str(row["translated_text"]) if row else None
+
+    def get_translation_unit_cache_entry(self, cache_key: str) -> dict | None:
+        with self._connect() as connection:
+            row = connection.execute("SELECT translated_text,provider,model FROM translation_unit_cache WHERE cache_key=?", (cache_key,)).fetchone()
+        return dict(row) if row else None
+
+    def put_translation_unit_cache(self, cache_key: str, *, source_language: str, target_language: str, provider: str, model: str, glossary_hash: str, strategy_version: str, context_hash: str, source_text: str, translated_text: str) -> None:
+        now = utc_now()
+        with self._connect() as connection:
+            connection.execute("""INSERT INTO translation_unit_cache(cache_key,source_language,target_language,provider,model,glossary_hash,strategy_version,context_hash,source_text,translated_text,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(cache_key) DO UPDATE SET translated_text=excluded.translated_text,updated_at=excluded.updated_at""", (cache_key, source_language, target_language, provider, model, glossary_hash, strategy_version, context_hash, source_text, translated_text, now, now))
+
+    def put_job_metrics(self, job_id: str, metrics: dict[str, Any]) -> None:
+        with self._connect() as connection:
+            connection.execute("""INSERT INTO job_metrics(job_id,metrics_json,updated_at) VALUES(?,?,?) ON CONFLICT(job_id) DO UPDATE SET metrics_json=excluded.metrics_json,updated_at=excluded.updated_at""", (job_id, json.dumps(metrics, ensure_ascii=False), utc_now()))
+
+    def get_job_metrics(self, job_id: str) -> dict[str, Any]:
+        with self._connect() as connection:
+            row = connection.execute("SELECT metrics_json FROM job_metrics WHERE job_id=?", (job_id,)).fetchone()
+        return json.loads(row["metrics_json"] or "{}") if row else {}
 
     def put_translation_cache(
         self,

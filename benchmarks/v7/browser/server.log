@@ -1,0 +1,49 @@
+INFO:     Started server process [14264]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:60376 (Press CTRL+C to quit)
+INFO:     127.0.0.1:60583 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60583 - "GET /static/styles.css?v=v4-redesign-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60583 - "GET /static/app.js?v=v4-redesign-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60583 - "GET /api/v1/saved-phrases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54003 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54131 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56305 - "GET /api/v1/jobs?limit=100&deleted=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54131 - "GET /api/docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56305 - "GET /api/v1/jobs/0bbf18e312ed4d9f826f12a6d70c157c HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56305 - "GET /api/v1/jobs/0bbf18e312ed4d9f826f12a6d70c157c/cues HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54366 - "GET /api/v1/jobs/0bbf18e312ed4d9f826f12a6d70c157c/preview.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:54366 - "GET /api/v1/jobs/0bbf18e312ed4d9f826f12a6d70c157c/speakers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56305 - "GET /api/v1/jobs/0bbf18e312ed4d9f826f12a6d70c157c/bookmarks HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62443 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62443 - "GET /static/styles.css?v=v4-redesign-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62443 - "GET /static/app.js?v=v4-redesign-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62443 - "GET /api/v1/saved-phrases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56305 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62443 - "GET /api/v1/jobs/d523ab901d7145baba6329df590a513b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56305 - "GET /api/v1/jobs?limit=100&deleted=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62443 - "GET /api/v1/jobs/d523ab901d7145baba6329df590a513b/cues HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56305 - "GET /api/v1/jobs/d523ab901d7145baba6329df590a513b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54366 - "GET /api/v1/jobs/d523ab901d7145baba6329df590a513b/preview.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:54366 - "GET /api/v1/jobs/d523ab901d7145baba6329df590a513b/cues HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54366 - "GET /api/v1/jobs/d523ab901d7145baba6329df590a513b/speakers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56305 - "GET /api/v1/jobs/d523ab901d7145baba6329df590a513b/bookmarks HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56305 - "PUT /api/v1/jobs/d523ab901d7145baba6329df590a513b/cues/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56305 - "PUT /api/v1/jobs/d523ab901d7145baba6329df590a513b/cues/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56305 - "GET /api/v1/jobs/d523ab901d7145baba6329df590a513b/cues HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56305 - "PUT /api/v1/jobs/d523ab901d7145baba6329df590a513b/cues/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56305 - "GET /api/v1/jobs/d523ab901d7145baba6329df590a513b/cues HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54131 - "GET /api/v1/jobs/d523ab901d7145baba6329df590a513b/subtitles.srt HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54131 - "GET /api/v1/jobs/d523ab901d7145baba6329df590a513b/subtitles.vtt HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54131 - "PUT /api/v1/jobs/d523ab901d7145baba6329df590a513b/cues/0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56305 - "GET /api/v1/jobs/0bbf18e312ed4d9f826f12a6d70c157c HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56305 - "GET /api/v1/jobs/0bbf18e312ed4d9f826f12a6d70c157c/cues HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54366 - "GET /api/v1/jobs/0bbf18e312ed4d9f826f12a6d70c157c/preview.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:54366 - "GET /api/v1/jobs/0bbf18e312ed4d9f826f12a6d70c157c/speakers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56305 - "GET /api/v1/jobs/0bbf18e312ed4d9f826f12a6d70c157c/bookmarks HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58530 - "WebSocket /api/v1/realtime/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:52911 - "WebSocket /api/v1/realtime/ws" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:56305 - "GET /api/v1/jobs?limit=100&deleted=false HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56305 - "GET /api/v1/glossary?source_language=en&target_language=vi HTTP/1.1" 200 OK

@@ -1,0 +1,73 @@
+{
+  "fixture": "en.wav repeated three times offline; single en.wav realtime",
+  "model": "base",
+  "device": "cpu",
+  "compute_type": "int8",
+  "threads": 4,
+  "batch": 1,
+  "beam": 1,
+  "chunk_seconds": 15,
+  "translation": "mock 150ms per batch, one worker; no network",
+  "realtime_arrivals": "paced",
+  "offline": [],
+  "realtime": [
+    {
+      "first_partial": {
+        "type": "partial",
+        "audio_arrival_seconds": 2.0,
+        "compute_seconds": 0.9813204999954905,
+        "received_seconds": 2.9817,
+        "source_text": "I do not think that is what he meant."
+      },
+      "first_final": {
+        "type": "final",
+        "audio_arrival_seconds": 7.8683125,
+        "compute_seconds": 4.800249199994141,
+        "received_seconds": 9.9095,
+        "source_text": "I do not think that is what he meant. The new model costs $42. Could you give me a hand?"
+      },
+      "provider_calls": 1,
+      "max_retained_audio_seconds": 7.8683125,
+      "compute_seconds": 4.8002,
+      "events": [
+        {
+          "type": "partial",
+          "audio_arrival_seconds": 2.0,
+          "compute_seconds": 0.9813204999954905,
+          "received_seconds": 2.9817,
+          "source_text": "I do not think that is what he meant."
+        },
+        {
+          "type": "partial",
+          "audio_arrival_seconds": 4.0,
+          "compute_seconds": 1.8664102999900933,
+          "received_seconds": 4.8857,
+          "source_text": "I do not think that is what he meant. The new model costs for..."
+        },
+        {
+          "type": "partial",
+          "audio_arrival_seconds": 6.0,
+          "compute_seconds": 2.7595425999898,
+          "received_seconds": 6.8935,
+          "source_text": "I do not think that is what he meant. The new model costs $42."
+        },
+        {
+          "type": "partial",
+          "audio_arrival_seconds": 7.8683125,
+          "compute_seconds": 3.7041517999896314,
+          "received_seconds": 8.8134,
+          "source_text": "I do not think that is what he meant. The new model costs $42. Could you give me a hand?"
+        },
+        {
+          "type": "final",
+          "audio_arrival_seconds": 7.8683125,
+          "compute_seconds": 4.800249199994141,
+          "received_seconds": 9.9095,
+          "source_text": "I do not think that is what he meant. The new model costs $42. Could you give me a hand?"
+        }
+      ]
+    }
+  ],
+  "median_offline_seconds": null,
+  "limitations": "Short self-authored English fixture. Realtime input is PCM at 2-second boundaries; --paced-only waits for audio time and reports actual received_seconds. Capture/WebSocket overhead excluded. Mock translation, not real provider throughput. CPU process RSS sampled at 10ms; GPU memory not used in this comparison. ASR pipeline time includes extraction, DB and backpressure."
+}

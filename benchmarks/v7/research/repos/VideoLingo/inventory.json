@@ -1,0 +1,40 @@
+{
+  "repo": "Huanshere/VideoLingo",
+  "files": [
+    {
+      "path": "README.md",
+      "url": "https://github.com/Huanshere/VideoLingo/blob/main/README.md",
+      "bytes": 8258
+    },
+    {
+      "path": "LICENSE",
+      "url": "https://github.com/Huanshere/VideoLingo/blob/main/LICENSE",
+      "bytes": 11357
+    },
+    {
+      "path": "core/prompts.py",
+      "url": "https://github.com/Huanshere/VideoLingo/blob/main/core/prompts.py",
+      "bytes": 14079
+    },
+    {
+      "path": "core/_4_2_translate.py",
+      "url": "https://raw.githubusercontent.com/Huanshere/VideoLingo/main/core/_4_2_translate.py",
+      "bytes": 5532
+    },
+    {
+      "path": "core/translate_lines.py",
+      "url": "https://raw.githubusercontent.com/Huanshere/VideoLingo/main/core/translate_lines.py",
+      "bytes": 6197
+    }
+  ],
+  "errors": [],
+  "branch": "main",
+  "license": {
+    "key": "apache-2.0",
+    "name": "Apache License 2.0",
+    "spdx_id": "Apache-2.0",
+    "url": "https://api.github.com/licenses/apache-2.0",
+    "node_id": "MDc6TGljZW5zZTI="
+  },
+  "pushed_at": "2026-09-30T17:03:30Z"
+}

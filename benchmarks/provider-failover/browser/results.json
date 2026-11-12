@@ -1,0 +1,16 @@
+{
+  "checks": [
+    "home, health and API docs",
+    "theme persists across reload",
+    "local video workspace and subtitle search",
+    "edit/save, persistent undo/redo, failed-save recovery",
+    "cancel edit, keyboard timeline seek and sentence replay",
+    "SRT/VTT HTTP export",
+    "pending save and history isolated between jobs",
+    "WebSocket init, detach, reconnect and stop",
+    "history/settings navigation and mobile width"
+  ],
+  "page_errors": [],
+  "mobile_overflow": [],
+  "status": "passed"
+}

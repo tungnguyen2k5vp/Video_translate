@@ -1,0 +1,29 @@
+{
+  "max_live_attempts": 1,
+  "error": {
+    "type": "TranslationRateLimitError",
+    "retry_after": 30.0
+  },
+  "seconds": 1.157,
+  "health": {
+    "name": "google",
+    "model": "deep-translator-google-context-v2",
+    "status": "degraded",
+    "available": false,
+    "circuit_open": true,
+    "retry_after_seconds": 30,
+    "consecutive_failures": 1,
+    "last_error": "HTTP_429",
+    "checked_at": 1792755921.109209,
+    "installed": true,
+    "batch": true,
+    "languages": [
+      "auto",
+      "en",
+      "vi",
+      "zh",
+      "zh-CN",
+      "zh-TW"
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "repo": "laubonghaudoi/subtitle-editor",
+  "files": [
+    {
+      "path": "README.md",
+      "url": "https://github.com/laubonghaudoi/subtitle-editor/blob/main/README.md",
+      "bytes": 3224
+    },
+    {
+      "path": "LICENSE",
+      "url": "https://github.com/laubonghaudoi/subtitle-editor/blob/main/LICENSE",
+      "bytes": 1070
+    },
+    {
+      "path": "components/subtitle/subtitle-item-delete-button.tsx",
+      "url": "https://github.com/laubonghaudoi/subtitle-editor/blob/main/components/subtitle/subtitle-item-delete-button.tsx",
+      "bytes": 902
+    },
+    {
+      "path": "components/subtitle/subtitle-item-merge-actions.tsx",
+      "url": "https://github.com/laubonghaudoi/subtitle-editor/blob/main/components/subtitle/subtitle-item-merge-actions.tsx",
+      "bytes": 2881
+    },
+    {
+      "path": "components/subtitle/subtitle-item-text-editor.tsx",
+      "url": "https://github.com/laubonghaudoi/subtitle-editor/blob/main/components/subtitle/subtitle-item-text-editor.tsx",
+      "bytes": 6111
+    },
+    {
+      "path": "components/subtitle/subtitle-item.tsx",
+      "url": "https://github.com/laubonghaudoi/subtitle-editor/blob/main/components/subtitle/subtitle-item.tsx",
+      "bytes": 7244
+    },
+    {
+      "path": "hooks/use-undoable-state.ts",
+      "url": "https://raw.githubusercontent.com/laubonghaudoi/subtitle-editor/main/hooks/use-undoable-state.ts",
+      "bytes": 4161
+    },
+    {
+      "path": "lib/subtitle-history.ts",
+      "url": "https://raw.githubusercontent.com/laubonghaudoi/subtitle-editor/main/lib/subtitle-history.ts",
+      "bytes": 2303
+    }
+  ],
+  "errors": [],
+  "branch": "main",
+  "license": {
+    "key": "mit",
+    "name": "MIT License",
+    "spdx_id": "MIT",
+    "url": "https://api.github.com/licenses/mit",
+    "node_id": "MDc6TGljZW5zZTEz"
+  },
+  "pushed_at": "2026-09-15T15:44:15Z"
+}

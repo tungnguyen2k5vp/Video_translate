@@ -1,0 +1,14 @@
+{
+  "url": "https://subtitle-editor.org/",
+  "actions": [
+    "navigate public URL",
+    "read rendered body",
+    "screenshot",
+    "REA passive inspection"
+  ],
+  "status": 200,
+  "final_url": "https://subtitle-editor.org/",
+  "title": "Subtitle Editor - Open-sourced, Web-based SRT/VTT Editor | Subtitle Editor",
+  "text": "Skip to main content\nSkip to subtitles\nSkip to video\nSubtitle Editor\nBulk offset\nFind / Replace\nLoad Subtitles\nLoad Media\nSave\nLoad a .srt/.vtt file\n\nor\n\nStart from scratch\nLoad a video / audio file\n\nSupported in your browser:\n\nAudio: mp3, m4a / aac, wav (maybe), flac, ogg / oga, opus, weba / webm\n\nVideo: mp4 / m4v, webm, ogv / ogg (maybe), mkv\n\nThis list is detected from your browser's native HTML media support. Actual loading still depends on the codecs inside the file.\n\nStreaming manifests (.m3u8, .mpd) and FLV are not currently supported by this app.\n\nAfter loading the subtitles and media file:\n\nClick the subtitle text or timestamps to edit your captions.\nClick the icons to add, merge or delete subtitles.\nDrag the dashed borders on the waveform to change the subtitles' time stamps.\nRemember to click \"Save\" to download as .srt / .vtt / .txt / .csv when you finish editing!\nShortcuts\nspace to play/pause the video; shift + space to play/pause while editing a subtitle.\ntab to edit the current subtitle text.\n↑ and ↓ to jump to the previous/next subtitle.\nshift + enter to split the subtitle text at the cursor position when editing it.\nshift + backspace to merge the current subtitle with the previous one.\nalt (Windows) / option (Mac) + 1–4 to switch subtitle tracks if you have multiple tracks.\nctrl (Windows) / ⌘ (Mac) + z to undo, ctrl (Windows) / ⌘ (Mac) + shift + z to redo.",
+  "rea_returncode": 0
+}

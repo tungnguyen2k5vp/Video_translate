@@ -1,0 +1,26 @@
+{
+  "text": "Tr\u00ed tu\u1ec7 nh\u00e2n t\u1ea1o gi\u00fap ch\u00fang ta th\u1ea5u hi\u1ec3u n\u1ed9i dung video th\u1ebf gi\u1edbi.",
+  "attempt_limit": 1,
+  "bytes": 26640,
+  "audio_valid": true,
+  "health": {
+    "name": "edge-tts",
+    "status": "available",
+    "available": true,
+    "circuit_open": false,
+    "retry_after_seconds": 0,
+    "consecutive_failures": 0,
+    "last_error": null,
+    "checked_at": 1792757286.2533782,
+    "installed": true,
+    "voices": {
+      "vi-VN-HoaiMyNeural": "Ho\u00e0i My \u00b7 N\u1eef",
+      "vi-VN-NamMinhNeural": "Nam Minh \u00b7 Nam"
+    },
+    "rate_range": [
+      0.75,
+      1.3
+    ]
+  },
+  "seconds": 5.896
+}

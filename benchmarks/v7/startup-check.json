@@ -1,0 +1,149 @@
+﻿{
+    "docs_status":  200,
+    "launcher_pid":  41464,
+    "health":  {
+                   "status":  "ok",
+                   "pipeline_version":  "vietsub-flow-v6",
+                   "persistent_jobs":  true,
+                   "progress_transport":  "sse",
+                   "iflytek_configured":  false,
+                   "lara_configured":  false,
+                   "audio_fallback":  true,
+                   "dubbing":  {
+                                   "enabled":  true,
+                                   "provider":  "edge-tts",
+                                   "provider_available":  true,
+                                   "voices":  [
+                                                  "vi-VN-HoaiMyNeural",
+                                                  "vi-VN-NamMinhNeural"
+                                              ]
+                               },
+                   "realtime":  {
+                                    "enabled":  true,
+                                    "transport":  "websocket",
+                                    "audio_capture":  "html5-media-stream-or-server-source-chunks",
+                                    "youtube_capture":  "server-side short audio chunks for live sources"
+                                },
+                   "supported_sources":  [
+                                             "youtube",
+                                             "tiktok",
+                                             "douyin",
+                                             "facebook",
+                                             "instagram",
+                                             "vimeo",
+                                             "bilibili",
+                                             "x",
+                                             "dailymotion",
+                                             "yt-dlp"
+                                         ],
+                   "whisper_model":  "base",
+                   "capabilities":  {
+                                        "database":  {
+                                                         "available":  true,
+                                                         "schema_version":  4
+                                                     },
+                                        "ffmpeg":  {
+                                                       "available":  true,
+                                                       "path":  "D:\\ReactJS\\tool-translation\\.venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v7.1.exe"
+                                                   },
+                                        "yt_dlp":  {
+                                                       "available":  true,
+                                                       "version":  "2026.7.4"
+                                                   },
+                                        "browser":  {
+                                                        "available":  true,
+                                                        "path":  "C:\\Users\\Admin\\AppData\\Local\\Microsoft\\WindowsApps\\firefox.EXE"
+                                                    },
+                                        "asr":  {
+                                                    "selected":  "auto",
+                                                    "default":  {
+                                                                    "name":  "faster_whisper",
+                                                                    "available":  true,
+                                                                    "model":  "base",
+                                                                    "device":  "cpu",
+                                                                    "word_timestamps":  true,
+                                                                    "diarization":  false
+                                                                },
+                                                    "precision":  {
+                                                                      "name":  "whisperx_precision",
+                                                                      "available":  false,
+                                                                      "model":  "base",
+                                                                      "device":  "cpu",
+                                                                      "word_timestamps":  false,
+                                                                      "diarization":  false,
+                                                                      "requires":  "pip install whisperx",
+                                                                      "diarization_requires":  "HF_TOKEN and model agreement"
+                                                                  },
+                                                    "word_alignment_enabled":  true
+                                                },
+                                        "translation":  {
+                                                            "google":  {
+                                                                           "name":  "google",
+                                                                           "model":  "deep-translator-google-context-v2",
+                                                                           "available":  true,
+                                                                           "batch":  true,
+                                                                           "languages":  "auto en vi zh zh-CN zh-TW"
+                                                                       },
+                                                            "iflytek":  {
+                                                                            "name":  "iflytek",
+                                                                            "model":  "iflytek-its-v2",
+                                                                            "available":  false,
+                                                                            "batch":  true,
+                                                                            "languages":  "en vi zh zh-CN"
+                                                                        },
+                                                            "lara":  {
+                                                                         "name":  "lara",
+                                                                         "model":  "lara-standard-fluid",
+                                                                         "available":  false,
+                                                                         "batch":  true,
+                                                                         "context":  true,
+                                                                         "languages":  "auto en vi zh zh-CN zh-TW"
+                                                                     },
+                                                            "youtube":  {
+                                                                            "name":  "youtube",
+                                                                            "available":  true,
+                                                                            "captions_only":  true
+                                                                        },
+                                                            "contextual":  {
+                                                                               "name":  "contextual",
+                                                                               "model":  null,
+                                                                               "available":  false,
+                                                                               "batch":  true,
+                                                                               "context":  true,
+                                                                               "optional":  true
+                                                                           }
+                                                        },
+                                        "tts":  {
+                                                    "edge":  true,
+                                                    "voices":  [
+                                                                   "vi-VN-HoaiMyNeural",
+                                                                   "vi-VN-NamMinhNeural"
+                                                               ]
+                                                },
+                                        "diarization":  {
+                                                            "enabled":  false,
+                                                            "available":  false,
+                                                            "requires":  [
+                                                                             "HF_TOKEN and model agreement"
+                                                                         ]
+                                                        },
+                                        "stem_separation":  {
+                                                                "enabled":  false,
+                                                                "available":  false,
+                                                                "installed":  false,
+                                                                "requires":  [
+                                                                                 "pip install audio-separator"
+                                                                             ]
+                                                            },
+                                        "compute":  {
+                                                        "device":  "cpu",
+                                                        "compute_type":  "int8",
+                                                        "batch_size":  4,
+                                                        "reason":  "CPU int8: CUDA driver found but cublas64_12.dll is unavailable",
+                                                        "gpu_name":  "NVIDIA GeForce RTX 3050 Laptop GPU",
+                                                        "vram_mib":  4096
+                                                    }
+                                    }
+               },
+    "health_status":  200
+}

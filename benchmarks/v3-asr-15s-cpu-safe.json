@@ -1,0 +1,50 @@
+{
+  "label": "v3-asr-15s-cpu-safe",
+  "created_at_epoch": 1790736821.2729695,
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.14.0",
+  "environment": {
+    "WHISPER_MODEL": null,
+    "WHISPER_DEVICE": null,
+    "WHISPER_COMPUTE_TYPE": null,
+    "WHISPER_BATCH_SIZE": null,
+    "TRANSLATION_CONCURRENCY": null
+  },
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "vram_mib": 4096,
+    "cuda_devices": 1
+  },
+  "compute_plan": {
+    "device": "cpu",
+    "compute_type": "int8",
+    "batch_size": 4,
+    "reason": "CPU int8: CUDA driver found but cublas64_12.dll is unavailable",
+    "gpu_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "vram_mib": 4096
+  },
+  "unit_pipeline": {
+    "cue_count": 240,
+    "unit_count": 160,
+    "redistributed_cues": 240,
+    "qa_rows": 240,
+    "wall_seconds": 0.00269,
+    "peak_rss_mib_estimate": 58.99
+  },
+  "asr": {
+    "status": "transcribed",
+    "audio_seconds": 15.0,
+    "model_load_seconds": 1.0578,
+    "transcribe_seconds": 0.5553,
+    "audio_seconds_per_wall_second": 27.012,
+    "segment_count": 0,
+    "runtime_plan": {
+      "device": "cpu",
+      "compute_type": "int8",
+      "batch_size": 4,
+      "reason": "CPU int8: CUDA driver found but cublas64_12.dll is unavailable",
+      "gpu_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "vram_mib": 4096
+    }
+  }
+}

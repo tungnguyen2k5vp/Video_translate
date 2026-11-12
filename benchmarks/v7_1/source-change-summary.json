@@ -1,0 +1,107 @@
+[
+  {
+    "file": "app/capabilities.py",
+    "added": 4,
+    "removed": 2
+  },
+  {
+    "file": "app/dubbing.py",
+    "added": 29,
+    "removed": 6
+  },
+  {
+    "file": "app/hardware.py",
+    "added": 21,
+    "removed": 2
+  },
+  {
+    "file": "app/jobs.py",
+    "added": 165,
+    "removed": 17
+  },
+  {
+    "file": "app/main.py",
+    "added": 36,
+    "removed": 3
+  },
+  {
+    "file": "app/provider_health.py",
+    "added": 45,
+    "removed": 0
+  },
+  {
+    "file": "app/realtime.py",
+    "added": 76,
+    "removed": 46
+  },
+  {
+    "file": "app/storage.py",
+    "added": 3,
+    "removed": 3
+  },
+  {
+    "file": "app/transcription.py",
+    "added": 45,
+    "removed": 5
+  },
+  {
+    "file": "app/translation.py",
+    "added": 53,
+    "removed": 15
+  },
+  {
+    "file": "app/translation_units.py",
+    "added": 2,
+    "removed": 2
+  },
+  {
+    "file": "app/static/app.js",
+    "added": 39,
+    "removed": 5
+  },
+  {
+    "file": "app/static/index.html",
+    "added": 1,
+    "removed": 0
+  },
+  {
+    "file": "scripts/benchmark_v7_1_asr.py",
+    "added": 46,
+    "removed": 0
+  },
+  {
+    "file": "scripts/benchmark_v7_1_pipeline.py",
+    "added": 144,
+    "removed": 0
+  },
+  {
+    "file": "scripts/check_v7_browser.py",
+    "added": 1,
+    "removed": 1
+  },
+  {
+    "file": "scripts/check_v7_data.py",
+    "added": 9,
+    "removed": 3
+  },
+  {
+    "file": "scripts/smoke_v7_1.py",
+    "added": 58,
+    "removed": 0
+  },
+  {
+    "file": "tests/test_upgrade_v2.py",
+    "added": 5,
+    "removed": 2
+  },
+  {
+    "file": "tests/test_v7_1_reliability.py",
+    "added": 335,
+    "removed": 0
+  },
+  {
+    "file": "tests/test_v7_pipeline.py",
+    "added": 1,
+    "removed": 1
+  }
+]

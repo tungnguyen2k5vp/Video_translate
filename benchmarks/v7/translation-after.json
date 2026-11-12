@@ -1,0 +1,14 @@
+{
+  "cold": {
+    "seconds": 1.25036,
+    "requests": 8,
+    "completed": 120
+  },
+  "resume": {
+    "seconds": 0.02765,
+    "requests": 0,
+    "completed": 120
+  },
+  "peak_provider_concurrency": 2,
+  "notes": "Deterministic mock provider; 3ms simulated per request. Not an ASR or production network speed claim."
+}

@@ -1,0 +1,23 @@
+{
+  "license": "Self-authored evaluation sentences and Vietnamese references for this project; no user media.",
+  "status": "References for future evaluation; not measured provider outputs or quality scores.",
+  "rubric": {
+    "adequacy": "0=wrong meaning; 1=partially correct; 2=complete meaning and speaker intent",
+    "facts": "0=changed or missing fact; 1=minor ambiguity; 2=all names/numbers/units preserved",
+    "terminology": "0=violates glossary; 1=inconsistent; 2=consistent and correct",
+    "naturalness": "0=hard to understand; 1=understandable but awkward; 2=natural spoken Vietnamese",
+    "context": "0=wrong referent or repeated context; 1=ambiguous; 2=correct referent, target only"
+  },
+  "cases": [
+    {"id":"en-fragment","language":"en","tags":["conversation","fragment"],"before":["He asked for more time, not more money."],"cues":["I don't think","that's what he meant."],"after":["Let's ask him again."],"reference":"Tôi không nghĩ ý anh ấy là vậy."},
+    {"id":"en-idiom","language":"en","tags":["idiom"],"before":["This box is too heavy for me."],"cues":["Could you","give me a hand?"],"after":["Let's lift it together."],"reference":"Bạn giúp tôi một tay được không?"},
+    {"id":"en-pronoun","language":"en","tags":["pronoun"],"before":["Lan handed the camera to Minh."],"cues":["He put it","on the table."],"after":["Lan picked it up later."],"reference":"Minh đặt máy ảnh lên bàn."},
+    {"id":"en-technical","language":"en","tags":["technical","glossary"],"before":["We are testing the translation service."],"cues":["The cache hit rate","reached 95 percent."],"after":["No requests were retried."],"glossary":{"cache hit rate":"tỷ lệ trúng bộ nhớ đệm"},"reference":"Tỷ lệ trúng bộ nhớ đệm đạt 95 phần trăm."},
+    {"id":"en-name-number","language":"en","tags":["proper-noun","measurement"],"before":["Mai is checking the new equipment."],"cues":["The Acme sensor weighs","2.5 kilograms and costs 42 dollars."],"after":["The price excludes delivery."],"reference":"Cảm biến Acme nặng 2,5 kilôgam và có giá 42 đô la."},
+    {"id":"zh-simplified","language":"zh","tags":["simplified","conversation"],"before":["他说需要一点时间。"],"cues":["我觉得","他不是这个意思。"],"after":["我们再问一次吧。"],"reference":"Tôi nghĩ ý anh ấy không phải vậy."},
+    {"id":"zh-traditional","language":"zh-TW","tags":["traditional","conversation"],"before":["他說需要一點時間。"],"cues":["我覺得","他不是這個意思。"],"after":["我們再問一次吧。"],"reference":"Tôi nghĩ ý anh ấy không phải vậy."},
+    {"id":"zh-idiom","language":"zh","tags":["idiom"],"before":["这个项目大家都得参与。"],"cues":["别再","袖手旁观了。"],"after":["先帮我检查字幕吧。"],"reference":"Đừng đứng ngoài cuộc nữa."},
+    {"id":"zh-technical","language":"zh-TW","tags":["traditional","technical","glossary"],"before":["這是離線翻譯服務的測試。"],"cues":["快取命中率","達到95%。"],"after":["不需要重新辨識音訊。"],"glossary":{"快取命中率":"tỷ lệ trúng bộ nhớ đệm"},"reference":"Tỷ lệ trúng bộ nhớ đệm đạt 95%."},
+    {"id":"zh-name-number","language":"zh-TW","tags":["proper-noun","measurement"],"before":["小林正在比較設備。"],"cues":["Acme感測器重2.5公斤，","價格是42美元。"],"after":["運費另計。"],"reference":"Cảm biến Acme nặng 2,5 kilôgam, giá 42 đô la."}
+  ]
+}

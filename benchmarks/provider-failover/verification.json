@@ -1,0 +1,35 @@
+{
+  "schema": 4,
+  "integrity": "ok",
+  "unchanged": {
+    "bookmarks": true,
+    "dubbing_jobs": true,
+    "dubbing_segments": true,
+    "glossary": true,
+    "glossary_terms": true,
+    "job_events": true,
+    "saved_phrases": true,
+    "speakers": true,
+    "transcript_cache": true,
+    "translation_cache": true,
+    "translation_memory": true,
+    "tts_cache": true,
+    "other_jobs": true,
+    "other_cues": true,
+    "all_source_timing_manual_flags": true
+  },
+  "job_count": 42,
+  "cues_count": 14200,
+  "resumed_job": {
+    "id": "35404a93c3e54762a8f82adb5118b92d",
+    "status": "COMPLETED",
+    "completed_segments": 232,
+    "total_segments": 232,
+    "provider_used": "local"
+  },
+  "test_results": {
+    "full_suite_passed": 149,
+    "post_change_targeted_passed": 46,
+    "browser_groups_passed": 9
+  }
+}

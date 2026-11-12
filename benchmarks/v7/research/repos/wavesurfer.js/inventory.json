@@ -1,0 +1,30 @@
+{
+  "repo": "katspaugh/wavesurfer.js",
+  "files": [
+    {
+      "path": "README.md",
+      "url": "https://github.com/katspaugh/wavesurfer.js/blob/main/README.md",
+      "bytes": 10524
+    },
+    {
+      "path": "LICENSE",
+      "url": "https://github.com/katspaugh/wavesurfer.js/blob/main/LICENSE",
+      "bytes": 1531
+    },
+    {
+      "path": "src/plugins/regions.ts",
+      "url": "https://github.com/katspaugh/wavesurfer.js/blob/main/src/plugins/regions.ts",
+      "bytes": 53681
+    }
+  ],
+  "errors": [],
+  "branch": "main",
+  "license": {
+    "key": "bsd-3-clause",
+    "name": "BSD 3-Clause \"New\" or \"Revised\" License",
+    "spdx_id": "BSD-3-Clause",
+    "url": "https://api.github.com/licenses/bsd-3-clause",
+    "node_id": "MDc6TGljZW5zZTU="
+  },
+  "pushed_at": "2026-10-23T07:27:02Z"
+}

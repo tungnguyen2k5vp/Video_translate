@@ -1,0 +1,23 @@
+{
+  "status": "COMPLETED",
+  "translated": 186,
+  "total": 186,
+  "empty": 0,
+  "existing_translations_preserved": 185,
+  "source_timing_manual_flags_unchanged": true,
+  "other_jobs_unchanged": true,
+  "other_cues_unchanged": true,
+  "exports": {
+    "srt": 186,
+    "vtt": 186
+  },
+  "fixed_cue": {
+    "cue_index": 183,
+    "source": "Aitor",
+    "translation": "Aitor"
+  },
+  "corrected_context_cache": "35e86056eb891befe4184cc92c5d7545a49af1a352bbf28af457d0d60e3a810d",
+  "tests_passed": 154,
+  "browser_groups_passed": 9,
+  "integrity": "ok"
+}

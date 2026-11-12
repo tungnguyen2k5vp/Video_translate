@@ -10,6 +10,8 @@ import shutil
 import subprocess
 import threading
 import time
+import random
+from app.provider_health import ProviderCircuit
 from concurrent.futures import Future, ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
@@ -17,6 +19,7 @@ from typing import Any, Protocol
 
 from app.media import VideoExporter, cues_to_srt
 from app.models import DubbingCreateRequest
+from app.stem_separation import AudioSeparatorBackend
 from app.storage import DATA_DIR, JobStorage, stable_hash, utc_now
 from app.utils import parse_video_source
 
@@ -36,6 +39,9 @@ class TTSProvider(Protocol):
     name: str
 
     def synthesize(self, text: str, output_path: Path, voice: str, rate: float) -> None: ...
+    def list_voices(self) -> dict[str, str]: ...
+    def capabilities(self) -> dict[str, object]: ...
+    def health_check(self) -> bool: ...
 
 
 @dataclass(frozen=True)
@@ -91,6 +97,17 @@ def normalize_speech_text(value: str) -> str:
 
 class EdgeTTSProvider:
     name = "edge-tts"
+    health = ProviderCircuit()
+
+    def list_voices(self) -> dict[str, str]:
+        return dict(VOICE_OPTIONS)
+
+    def capabilities(self) -> dict[str, object]:
+        return {"name": self.name, **self.health.snapshot(), **({"status": "unavailable"} if not edge_tts_is_available() else {}), "available": self.health_check(), "installed": edge_tts_is_available(),
+                "voices": self.list_voices(), "rate_range": [0.75, 1.30]}
+
+    def health_check(self) -> bool:
+        return edge_tts_is_available() and self.health.snapshot()["available"]
 
     def synthesize(self, text: str, output_path: Path, voice: str, rate: float) -> None:
         if not edge_tts_is_available():
@@ -100,6 +117,8 @@ class EdgeTTSProvider:
             )
         if voice not in VOICE_OPTIONS:
             raise DubbingError("invalid_voice", "Giọng đọc tiếng Việt đã chọn không hợp lệ.")
+        if self.health.snapshot()["circuit_open"]:
+            raise DubbingError("tts_cooldown", "Edge TTS đang tạm ngưng sau lỗi provider; thử lại sau thời gian cooldown.")
         safe_rate = max(0.75, min(1.30, float(rate)))
         percentage = int(round((safe_rate - 1.0) * 100))
         rate_value = f"{percentage:+d}%"
@@ -108,12 +127,30 @@ class EdgeTTSProvider:
             import edge_tts
 
             communicator = edge_tts.Communicate(text, voice=voice, rate=rate_value)
-            await communicator.save(str(output_path))
+            await asyncio.wait_for(communicator.save(str(temporary)), max(5, float(os.getenv("EDGE_TTS_TIMEOUT_SECONDS", "30"))))
 
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        asyncio.run(save())
-        if not output_path.exists() or output_path.stat().st_size == 0:
-            raise DubbingError("tts_empty_audio", "TTS không trả về dữ liệu audio.")
+        # Preserve an existing cache file on timeout, rejection or empty output.
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory(dir=output_path.parent) as directory:
+            temporary = Path(directory) / "speech.mp3"
+            attempts = min(3, max(1, int(os.getenv("EDGE_TTS_MAX_ATTEMPTS", "2"))))
+            for attempt in range(attempts):
+                try:
+                    asyncio.run(save())
+                    if not temporary.is_file() or not temporary.stat().st_size:
+                        raise DubbingError("tts_empty_audio", "TTS không trả về dữ liệu audio.")
+                    os.replace(temporary, output_path)
+                    self.health.success()
+                    return
+                except Exception as exc:
+                    status = getattr(exc, "status", None)
+                    permanent = status in {400, 401, 403, 404}
+                    code = f"HTTP_{status}" if status else "tts_empty_audio" if isinstance(exc, DubbingError) else type(exc).__name__
+                    self.health.failure(code, 300 if permanent else 60 if status == 429 else 0)
+                    if permanent or status == 429 or attempt + 1 == attempts:
+                        raise DubbingError("tts_provider_rejected" if permanent else "tts_failed", f"Edge TTS không tạo được audio ({code}). Cache trước đó được giữ.") from exc
+                    time.sleep(0.5 * (2 ** attempt) + random.uniform(0, 0.2))
 
 
 class TimelineAligner:
@@ -180,15 +217,21 @@ class DubbingService:
         if not vietnamese_cues:
             raise ValueError("Không tìm thấy nội dung phụ đề tiếng Việt để tạo lồng tiếng.")
         provider = self.provider_factory()
+        if request.mode == "ai_background" and not AudioSeparatorBackend().available():
+            raise ValueError("AI separation requires ENABLE_AI_STEM_SEPARATION=true and optional audio-separator.")
+        speakers = self.storage.list_speakers(source_job_id)
+        has_speakers = bool(speakers or any(cue.get("speaker_id") for cue in cues))
         signature = stable_hash(
             # Bump this whenever the resulting speech timing or audio bed
             # changes. TTS fragments are still reused from their own cache.
             "vietsub-dubbing-v2",
             source_job_id,
-            [(cue["cue_index"], cue["start"], cue["duration"], cue["translated_text"]) for cue in cues],
+            [(cue["cue_index"], cue["start"], cue["duration"], cue["translated_text"],
+              *([cue.get("speaker_id")] if has_speakers else [])) for cue in cues],
             request.voice, request.rate, request.voice_volume,
             request.preserve_background, request.original_voice_volume,
             request.include_subtitles, request.mode, provider.name,
+            *([[(speaker["speaker_id"], speaker["voice"]) for speaker in speakers]] if has_speakers else []),
         )
         reusable = self.storage.find_reusable_dubbing(signature)
         if reusable:
@@ -322,7 +365,7 @@ class DubbingService:
             # Keep the fast web path for the normal mix mode, and only download /
             # render media automatically when the user explicitly selected voice
             # reduction.
-            if job["mode"] == "background_only":
+            if job["mode"] in {"background_only", "ai_background"}:
                 self.start_video_export(dubbing_id)
             if os.getenv("DUBBING_KEEP_WORKSPACE", "false").lower() not in {"1", "true", "yes"}:
                 shutil.rmtree(workspace, ignore_errors=True)
@@ -389,11 +432,16 @@ class DubbingService:
         provider: TTSProvider, ffmpeg: str, cancel_event: threading.Event,
     ) -> list[TimelineSegment]:
         total = len(cues)
+        speaker_voices = {
+            speaker["speaker_id"]: speaker["voice"]
+            for speaker in self.storage.list_speakers(job["source_job_id"])
+            if speaker["voice"] in VOICE_OPTIONS
+        }
         workers = max(1, int(os.getenv("DUBBING_TTS_CONCURRENCY", "6")))
         results: dict[int, TimelineSegment] = {}
         with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="vietsub-tts") as pool:
             futures = {
-                pool.submit(self._tts_segment, dubbing_id, cue, job, provider, ffmpeg, cancel_event): cue
+                pool.submit(self._tts_segment, dubbing_id, cue, job, provider, ffmpeg, cancel_event, speaker_voices): cue
                 for cue in cues
             }
             completed = 0
@@ -411,25 +459,27 @@ class DubbingService:
     def _tts_segment(
         self, dubbing_id: str, cue: dict[str, Any], job: dict[str, Any],
         provider: TTSProvider, ffmpeg: str, cancel_event: threading.Event,
+        speaker_voices: dict[str, str] | None = None,
     ) -> TimelineSegment:
         self._check_cancelled(dubbing_id, cancel_event)
         speech_text = normalize_speech_text(cue["translated_text"])
         if not speech_text:
             raise DubbingError("empty_subtitle", "Có đoạn phụ đề rỗng không thể tạo giọng đọc.")
-        cache_key = stable_hash("tts-v1", provider.name, job["voice"], job["rate"], speech_text)
+        voice = (speaker_voices or {}).get(cue.get("speaker_id")) or job["voice"]
+        cache_key = stable_hash("tts-v1", provider.name, voice, job["rate"], speech_text)
         cached = self.storage.get_tts_cache(cache_key)
         path = Path(cached["audio_path"]) if cached else None
         if not cached or not path or not path.exists() or path.stat().st_size == 0:
             path = self.cache_dir / f"{cache_key}.mp3"
             temporary = path.with_suffix(".part.mp3")
             self._retry(
-                lambda: provider.synthesize(speech_text, temporary, job["voice"], float(job["rate"])),
+                lambda: provider.synthesize(speech_text, temporary, voice, float(job["rate"])),
                 dubbing_id, cancel_event,
             )
             os.replace(temporary, path)
             duration = self._probe_duration(ffmpeg, path)
             self.storage.put_tts_cache(
-                cache_key, provider.name, job["voice"], float(job["rate"]),
+                cache_key, provider.name, voice, float(job["rate"]),
                 speech_text, str(path), duration,
             )
         else:
@@ -438,7 +488,7 @@ class DubbingService:
             raise DubbingError("invalid_tts_duration", "Không đo được thời lượng một đoạn giọng đọc.")
         self.storage.upsert_dubbing_segment(
             dubbing_id, cue["cue_index"], cue["start"], cue["duration"], speech_text,
-            job["voice"], job["rate"], audio_path=str(path), audio_duration=duration,
+            voice, job["rate"], audio_path=str(path), audio_duration=duration,
             status="TTS_READY",
         )
         return TimelineSegment(
@@ -557,7 +607,28 @@ class DubbingService:
         job: dict[str, Any], cancel_event: threading.Event,
     ) -> None:
         mode = job["mode"]
-        if mode == "background_only":
+        if mode == "ai_background":
+            extracted = output_path.parent / "source-audio.wav"
+            self._run_ffmpeg(
+                [ffmpeg, "-y", "-loglevel", "error", "-i", str(source_path),
+                 "-vn", "-ac", "2", "-ar", "44100", str(extracted)],
+                output_path.parent, cancel_event, "Cannot extract source audio for AI separation.",
+            )
+            self._check_cancelled(job["id"], cancel_event)
+            background = AudioSeparatorBackend().separate(extracted)
+            filter_graph = (
+                f"[1:a]volume={float(job['original_voice_volume']):.4f}[bed];"
+                "[bed][2:a]amix=inputs=2:duration=first:normalize=0,"
+                "alimiter=limit=0.95[mixed]"
+            )
+            command = [
+                ffmpeg, "-y", "-loglevel", "error", "-i", str(source_path),
+                "-i", str(background), "-i", str(voice_track),
+                "-filter_complex", filter_graph, "-map", "0:v:0", "-map", "[mixed]",
+                "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
+                "-movflags", "+faststart", str(output_path),
+            ]
+        elif mode == "background_only":
             # Practical centre-channel vocal reduction for typical stereo online
             # video: strongly attenuate the mid (where narration usually sits)
             # while retaining the side channel containing much of the ambience
@@ -571,7 +642,7 @@ class DubbingService:
                 f"volume={float(job['original_voice_volume']):.4f}[bed];"
                 "[1:a]aresample=async=1:first_pts=0[vi];"
                 "[bed][vi]amix=inputs=2:duration=first:normalize=0,"
-                "aresample=async=1:first_pts=0[mixed]"
+                "aresample=async=1:first_pts=0,alimiter=limit=0.95[mixed]"
             )
             command = [
                 ffmpeg, "-y", "-loglevel", "error", "-i", str(source_path), "-i", str(voice_track),
@@ -581,7 +652,8 @@ class DubbingService:
         elif mode == "mix" and job["preserve_background"]:
             filter_graph = (
                 f"[0:a]volume={float(job['original_voice_volume']):.4f}[original];"
-                "[original][1:a]amix=inputs=2:duration=first:normalize=0[mixed]"
+                "[original][1:a]amix=inputs=2:duration=first:normalize=0,"
+                "alimiter=limit=0.95[mixed]"
             )
             command = [
                 ffmpeg, "-y", "-loglevel", "error", "-i", str(source_path), "-i", str(voice_track),

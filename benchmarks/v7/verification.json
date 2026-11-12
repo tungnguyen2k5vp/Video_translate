@@ -1,0 +1,9 @@
+{
+  "date": "2026-10-23",
+  "pytest": {"passed": 110, "failed": 0, "skipped": 0, "warnings": 1, "seconds": 25.42},
+  "javascript_syntax": "passed",
+  "browser": "browser/results.json",
+  "data": "data-preservation.json",
+  "startup": "startup-check.json",
+  "warning": "Existing Starlette TestClient httpx deprecation; dependencies unchanged."
+}

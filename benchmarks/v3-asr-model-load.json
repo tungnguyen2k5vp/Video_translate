@@ -1,0 +1,47 @@
+{
+  "label": "v3-asr-model-load",
+  "created_at_epoch": 1790736362.0533817,
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.14.0",
+  "environment": {
+    "WHISPER_MODEL": null,
+    "WHISPER_DEVICE": null,
+    "WHISPER_COMPUTE_TYPE": null,
+    "WHISPER_BATCH_SIZE": null,
+    "TRANSLATION_CONCURRENCY": null
+  },
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "vram_mib": 4096,
+    "cuda_devices": 1
+  },
+  "compute_plan": {
+    "device": "cuda",
+    "compute_type": "int8_float16",
+    "batch_size": 4,
+    "reason": "CUDA candidate with conservative low-VRAM batch",
+    "gpu_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "vram_mib": 4096
+  },
+  "unit_pipeline": {
+    "cue_count": 240,
+    "unit_count": 160,
+    "redistributed_cues": 240,
+    "qa_rows": 240,
+    "wall_seconds": 0.00261,
+    "peak_rss_mib_estimate": 58.84
+  },
+  "asr": {
+    "status": "model_loaded",
+    "audio_path": "D:\\ReactJS\\tool-translation\\data\\dubbing\\outputs\\dd49cff9065843e1bd73963dc0570339-vi.m4a",
+    "model_load_seconds": 1.585,
+    "runtime_plan": {
+      "device": "cuda",
+      "compute_type": "int8_float16",
+      "batch_size": 4,
+      "reason": "CUDA candidate with conservative low-VRAM batch",
+      "gpu_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "vram_mib": 4096
+    }
+  }
+}

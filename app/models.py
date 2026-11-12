@@ -7,9 +7,9 @@ from app.taiwanese_mandarin import canonical_target_language
 
 class SubtitleRequest(BaseModel):
     video_url: HttpUrl
-    source_language: Literal["auto", "en", "zh"] = "auto"
-    target_language: Literal["vi", "en", "zh", "zh-TW"] = "vi"
-    translation_provider: Literal["auto", "youtube", "google", "iflytek", "lara"] = "auto"
+    source_language: Literal["auto", "en", "zh", "zh-CN", "zh-TW"] = "auto"
+    target_language: Literal["vi", "en", "zh", "zh-CN", "zh-TW"] = "vi"
+    translation_provider: Literal["auto", "youtube", "google", "iflytek", "lara", "contextual", "gemini", "groq", "azure", "local"] = "auto"
     auto_transcribe: bool = True
 
     @field_validator("target_language", mode="before")
@@ -36,7 +36,12 @@ class SubtitleResponse(BaseModel):
 
 
 class JobCreateRequest(SubtitleRequest):
-    pass
+    quality_profile: Literal["fast", "balanced", "accurate"] = "balanced"
+
+
+class CueTranslationUpdateRequest(BaseModel):
+    translated_text: str = Field(min_length=1, max_length=4000)
+    locked: bool = True
 
 
 class JobActionResponse(BaseModel):
@@ -52,7 +57,7 @@ class DubbingCreateRequest(BaseModel):
     preserve_background: bool = True
     original_voice_volume: float = Field(default=0.60, ge=0.0, le=1.0)
     include_subtitles: bool = True
-    mode: Literal["mix", "background_only", "replace", "voice_only"] = "mix"
+    mode: Literal["mix", "background_only", "ai_background", "replace", "voice_only"] = "mix"
 
 
 class DubbingActionResponse(BaseModel):
@@ -65,3 +70,39 @@ class ApiError(BaseModel):
     code: str
     message: str
     details: dict | None = None
+
+
+class CueTimingUpdateRequest(BaseModel):
+    start: float = Field(ge=0, allow_inf_nan=False)
+    duration: float = Field(gt=0, allow_inf_nan=False)
+
+
+class CueSplitRequest(BaseModel):
+    split_time: float = Field(ge=0, allow_inf_nan=False)
+    first_original: str = ""
+    second_original: str = ""
+    first_translated: str = ""
+    second_translated: str = ""
+
+
+class CueRetranslateResponse(BaseModel):
+    job_id: str
+    cue_index: int
+    current_translated: str
+    suggested_translated: str
+    provider: str
+
+
+class BookmarkCreateRequest(BaseModel):
+    timestamp: float = Field(ge=0)
+    label: str = Field(min_length=1, max_length=120)
+    note: str = Field(default="", max_length=500)
+
+
+class SavedPhraseCreateRequest(BaseModel):
+    source_text: str = Field(min_length=1, max_length=1000)
+    translated_text: str = Field(min_length=1, max_length=1000)
+    job_id: str | None = None
+    timestamp: float | None = None
+    note: str = Field(default="", max_length=500)
+

@@ -5,6 +5,8 @@ from functools import lru_cache
 
 from youtube_transcript_api import YouTubeTranscriptApi
 
+from app.asr import select_backend
+
 from app.models import SubtitleCue, SubtitleResponse
 from app.taiwanese_mandarin import (
     canonical_target_language,
@@ -41,7 +43,7 @@ class SubtitleService:
 
     def __init__(self) -> None:
         self.youtube = YouTubeTranscriptApi()
-        self.transcriber = WhisperYoutubeTranscriber()
+        self.transcriber = select_backend()
 
     @lru_cache(maxsize=16)
     def build_subtitles(
@@ -223,7 +225,11 @@ class SubtitleService:
             candidates = [
                 transcript
                 for transcript in available
-                if self._base_language(transcript.language_code) == requested_language
+                if (
+                    transcript.language_code.lower().replace("_", "-") == requested_language.lower()
+                    if requested_language in {"zh-CN", "zh-TW"}
+                    else self._base_language(transcript.language_code) == requested_language
+                )
             ]
             if not candidates:
                 languages = [
@@ -335,6 +341,4 @@ class SubtitleService:
 
     @staticmethod
     def _automatic_provider() -> str:
-        if lara_is_configured():
-            return "lara"
-        return "iflytek" if iflytek_is_configured() else "google"
+        return "auto"

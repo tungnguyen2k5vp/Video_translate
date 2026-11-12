@@ -13,6 +13,7 @@ class DownloadRecorder:
     options: list[dict] = []
     extract_calls = 0
     fail_first = False
+    fail_message = "primary client failed"
 
     def __init__(self, options):
         self.options.append(options)
@@ -27,7 +28,7 @@ class DownloadRecorder:
     def extract_info(self, _url, download):
         self.__class__.extract_calls += 1
         if self.fail_first and self.__class__.extract_calls == 1:
-            raise DownloadError("primary client failed")
+            raise DownloadError(self.fail_message)
         self.assert_download(download)
         audio_path = Path(
             self.current_options["outtmpl"].replace("%(ext)s", "m4a")
@@ -53,6 +54,7 @@ class TranscriptionTests(unittest.TestCase):
         DownloadRecorder.options = []
         DownloadRecorder.extract_calls = 0
         DownloadRecorder.fail_first = False
+        DownloadRecorder.fail_message = "primary client failed"
 
     def test_audio_download_uses_one_youtube_extraction(self):
         transcriber = WhisperYoutubeTranscriber()
@@ -89,6 +91,17 @@ class TranscriptionTests(unittest.TestCase):
         self.assertEqual(DownloadRecorder.extract_calls, 2)
         self.assertTrue(downloaded.path.exists() is False)
         self.assertNotIn("extractor_args", DownloadRecorder.options[1])
+
+    def test_youtube_403_tries_next_direct_audio_profile_before_browser(self):
+        DownloadRecorder.fail_first = True
+        DownloadRecorder.fail_message = "HTTP Error 403: Forbidden"
+        transcriber = WhisperYoutubeTranscriber()
+        with tempfile.TemporaryDirectory() as temporary_name:
+            with patch("yt_dlp.YoutubeDL", DownloadRecorder):
+                downloaded = transcriber._download_audio("zxm78rcf1EA", Path(temporary_name))
+
+        self.assertEqual(DownloadRecorder.extract_calls, 2)
+        self.assertEqual(downloaded.path.name, "audio.m4a")
 
     def test_douyin_uses_browser_audio_before_ytdlp(self):
         transcriber = WhisperYoutubeTranscriber()

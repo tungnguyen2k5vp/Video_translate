@@ -64,15 +64,18 @@ class VideoExporter:
         )
         self._lock = threading.Lock()
         self._active: set[str] = set()
+        self._styles: dict[str, dict[str, Any]] = {}
 
-    def start(self, job_id: str) -> dict[str, Any]:
+    def start(self, job_id: str, style: dict[str, Any] | None = None) -> dict[str, Any]:
         job = self.storage.get_job(job_id)
         if not job:
             raise KeyError(job_id)
         if job["status"] != "COMPLETED":
             raise ValueError("Chỉ có thể xuất video sau khi dịch hoàn tất.")
+        if style:
+            self._styles[job_id] = style
         existing = Path(job["export_path"]) if job.get("export_path") else None
-        if job["export_status"] == "COMPLETED" and existing and existing.exists():
+        if not style and job["export_status"] == "COMPLETED" and existing and existing.exists():
             return job
         with self._lock:
             if job_id in self._active:
@@ -91,6 +94,7 @@ class VideoExporter:
     def _forget(self, job_id: str) -> None:
         with self._lock:
             self._active.discard(job_id)
+            self._styles.pop(job_id, None)
 
     def _export(self, job_id: str) -> None:
         try:
@@ -99,6 +103,7 @@ class VideoExporter:
             if not job or not cues:
                 raise RuntimeError("Không có phụ đề để xuất video.")
             ffmpeg = self._find_ffmpeg()
+            style = self._styles.get(job_id)
             self.storage.update_job(
                 job_id,
                 export_status="RUNNING",
@@ -119,6 +124,7 @@ class VideoExporter:
                     temp_dir / "subtitled.mp4",
                     cues,
                     job_id,
+                    style=style,
                 )
                 self._publish_export(temp_dir / "subtitled.mp4", final_path)
             self.storage.update_job(
@@ -270,6 +276,75 @@ class VideoExporter:
             + " | ".join(failures[-2:])
         )
 
+    @staticmethod
+    def _build_force_style(style: dict[str, Any] | None = None) -> str:
+        if not style:
+            return (
+                "subtitles=subtitle.srt:force_style="
+                "'FontName=Arial,FontSize=19,PrimaryColour=&H00FFFFFF,"
+                "OutlineColour=&H00000000,BorderStyle=1,Outline=2,Shadow=1,MarginV=32,Alignment=2'"
+            )
+        raw_preset = str(style.get("preset", "classic-cinema")).lower().replace("-", "_")
+        font_size = int(style.get("fontSize") or style.get("font_size") or 19)
+        ass_font_size = max(14, min(36, int(font_size * 0.9) if font_size > 24 else font_size))
+        font_name = str(style.get("fontFamily") or style.get("font_name") or "Arial")
+
+        hex_color = str(style.get("primaryColor") or style.get("color") or "#FFFFFF").lstrip("#")
+        if len(hex_color) == 6:
+            r, g, b = hex_color[0:2], hex_color[2:4], hex_color[4:6]
+            ass_color = f"&H00{b}{g}{r}".upper()
+        else:
+            ass_color = "&H00FFFFFF"
+
+        margin_v = 32
+        pos = str(style.get("position", "bottom")).lower()
+        if pos == "top":
+            alignment = 8
+        elif pos in ("middle", "center"):
+            alignment = 5
+        elif pos in ("shorts", "vertical_shorts"):
+            alignment = 2
+            margin_v = 64
+        else:
+            alignment = 2
+
+        if raw_preset in ("classic_cinema", "cinema"):
+            return (
+                f"subtitles=subtitle.srt:force_style="
+                f"'FontName={font_name},FontSize={ass_font_size},PrimaryColour=&H0000FFFF,"
+                f"OutlineColour=&H00000000,BorderStyle=1,Outline=2,Shadow=2,MarginV={margin_v},Alignment={alignment}'"
+            )
+        elif raw_preset in ("youtube", "youtube_style"):
+            return (
+                f"subtitles=subtitle.srt:force_style="
+                f"'FontName=Roboto,FontSize={ass_font_size},PrimaryColour=&H00FFFFFF,"
+                f"OutlineColour=&H00000000,BorderStyle=3,BackColour=&H80000000,MarginV={margin_v},Alignment={alignment}'"
+            )
+        elif raw_preset in ("creator_bold", "bold"):
+            return (
+                f"subtitles=subtitle.srt:force_style="
+                f"'FontName={font_name},FontSize={ass_font_size + 2},Bold=1,PrimaryColour={ass_color},"
+                f"OutlineColour=&H00000000,BorderStyle=1,Outline=3,Shadow=2,MarginV={margin_v},Alignment={alignment}'"
+            )
+        elif raw_preset in ("shorts", "vertical_shorts"):
+            return (
+                f"subtitles=subtitle.srt:force_style="
+                f"'FontName={font_name},FontSize={ass_font_size + 4},Bold=1,PrimaryColour=&H00FFFFFF,"
+                f"OutlineColour=&H00000000,BorderStyle=1,Outline=3,Shadow=2,MarginV={margin_v},Alignment={alignment}'"
+            )
+        elif raw_preset in ("clean_minimal", "minimal"):
+            return (
+                f"subtitles=subtitle.srt:force_style="
+                f"'FontName={font_name},FontSize={ass_font_size},PrimaryColour=&H00FFFFFF,"
+                f"OutlineColour=&H00000000,BorderStyle=1,Outline=1,Shadow=0,MarginV={margin_v},Alignment={alignment}'"
+            )
+        else:
+            return (
+                f"subtitles=subtitle.srt:force_style="
+                f"'FontName={font_name},FontSize={ass_font_size},PrimaryColour={ass_color},"
+                f"OutlineColour=&H00000000,BorderStyle=1,Outline=2,Shadow=1,MarginV={margin_v},Alignment={alignment}'"
+            )
+
     def _burn_subtitles(
         self,
         ffmpeg: str,
@@ -278,6 +353,7 @@ class VideoExporter:
         output_path: Path,
         cues: list[dict[str, Any]],
         job_id: str,
+        style: dict[str, Any] | None = None,
     ) -> None:
         duration = max(
             1.0,
@@ -291,11 +367,7 @@ class VideoExporter:
             "-i",
             source_path.name,
             "-vf",
-            (
-                "subtitles=subtitle.srt:force_style="
-                "'FontName=Arial,FontSize=19,PrimaryColour=&H00FFFFFF," 
-                "OutlineColour=&H00000000,BorderStyle=1,Outline=2,Shadow=1,MarginV=32'"
-            ),
+            self._build_force_style(style),
             "-c:v",
             "libx264",
             "-preset",
@@ -473,3 +545,7 @@ class VideoPreviewer:
         raise RuntimeError(
             "Không thể tạo bản xem nhanh Douyin. " + " | ".join(failures[-2:])
         )
+
+
+_build_force_style = VideoExporter._build_force_style
+

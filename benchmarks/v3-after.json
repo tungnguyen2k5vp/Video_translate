@@ -1,0 +1,38 @@
+{
+  "label": "v3-after",
+  "created_at_epoch": 1790736348.3925638,
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.14.0",
+  "environment": {
+    "WHISPER_MODEL": null,
+    "WHISPER_DEVICE": null,
+    "WHISPER_COMPUTE_TYPE": null,
+    "WHISPER_BATCH_SIZE": null,
+    "TRANSLATION_CONCURRENCY": null
+  },
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "vram_mib": 4096,
+    "cuda_devices": 1
+  },
+  "compute_plan": {
+    "device": "cuda",
+    "compute_type": "int8_float16",
+    "batch_size": 4,
+    "reason": "CUDA candidate with conservative low-VRAM batch",
+    "gpu_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "vram_mib": 4096
+  },
+  "unit_pipeline": {
+    "cue_count": 240,
+    "unit_count": 160,
+    "redistributed_cues": 240,
+    "qa_rows": 240,
+    "wall_seconds": 0.00262,
+    "peak_rss_mib_estimate": 58.72
+  },
+  "asr": {
+    "status": "skipped",
+    "reason": "No --audio local file supplied; no network/download benchmark was performed."
+  }
+}

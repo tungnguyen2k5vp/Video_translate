@@ -1,0 +1,30 @@
+{
+  "repo": "QuentinFuxa/WhisperLiveKit",
+  "files": [
+    {
+      "path": "README.md",
+      "url": "https://github.com/QuentinFuxa/WhisperLiveKit/blob/main/README.md",
+      "bytes": 30465
+    },
+    {
+      "path": "LICENSE",
+      "url": "https://github.com/QuentinFuxa/WhisperLiveKit/blob/main/LICENSE",
+      "bytes": 11925
+    },
+    {
+      "path": "whisperlivekit/local_agreement/online_asr.py",
+      "url": "https://raw.githubusercontent.com/QuentinFuxa/WhisperLiveKit/main/whisperlivekit/local_agreement/online_asr.py",
+      "bytes": 18441
+    }
+  ],
+  "errors": [],
+  "branch": "main",
+  "license": {
+    "key": "apache-2.0",
+    "name": "Apache License 2.0",
+    "spdx_id": "Apache-2.0",
+    "url": "https://api.github.com/licenses/apache-2.0",
+    "node_id": "MDc6TGljZW5zZTI="
+  },
+  "pushed_at": "2026-10-01T04:24:41Z"
+}

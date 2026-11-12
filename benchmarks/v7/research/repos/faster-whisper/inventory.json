@@ -1,0 +1,30 @@
+{
+  "repo": "SYSTRAN/faster-whisper",
+  "files": [
+    {
+      "path": "README.md",
+      "url": "https://github.com/SYSTRAN/faster-whisper/blob/master/README.md",
+      "bytes": 15249
+    },
+    {
+      "path": "LICENSE",
+      "url": "https://github.com/SYSTRAN/faster-whisper/blob/master/LICENSE",
+      "bytes": 1064
+    },
+    {
+      "path": "faster_whisper/transcribe.py",
+      "url": "https://github.com/SYSTRAN/faster-whisper/blob/master/faster_whisper/transcribe.py",
+      "bytes": 82457
+    }
+  ],
+  "errors": [],
+  "branch": "master",
+  "license": {
+    "key": "mit",
+    "name": "MIT License",
+    "spdx_id": "MIT",
+    "url": "https://api.github.com/licenses/mit",
+    "node_id": "MDc6TGljZW5zZTEz"
+  },
+  "pushed_at": "2026-10-16T11:12:55Z"
+}

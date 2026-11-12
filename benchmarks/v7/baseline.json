@@ -1,0 +1,29 @@
+{
+  "integrity": "ok",
+  "schema": 4,
+  "tables": {
+    "jobs": 41,
+    "cues": 13968,
+    "transcript_cache": 23,
+    "translation_cache": 6869,
+    "dubbing_jobs": 7,
+    "dubbing_segments": 1854,
+    "tts_cache": 263,
+    "speakers": 0,
+    "glossary": 0,
+    "glossary_terms": 0,
+    "translation_memory": 0,
+    "job_events": 0,
+    "sqlite_sequence": 0,
+    "translation_unit_cache": 63,
+    "job_metrics": 2,
+    "bookmarks": 0,
+    "saved_phrases": 0
+  },
+  "tests": {
+    "passed": 82,
+    "warnings": 1,
+    "seconds": 27.05
+  },
+  "backup": "D:\\ReactJS\\tool-translation\\data\\backups\\v7-before-20261023-102551.sqlite3"
+}

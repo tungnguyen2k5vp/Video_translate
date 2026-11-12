@@ -1,0 +1,10 @@
+{
+  "version": "7.3.1",
+  "voices": [
+    "vi-VN-HoaiMyNeural",
+    "vi-VN-NamMinhNeural"
+  ],
+  "bytes": 20448,
+  "audio_valid": true,
+  "seconds": 1.462
+}

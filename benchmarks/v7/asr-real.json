@@ -1,0 +1,77 @@
+{
+  "fixture": "Windows SAPI Microsoft David; self-authored English; synthetic clean audio only",
+  "reference": "I do not think that is what he meant. The new model costs forty two dollars. Could you give me a hand?",
+  "chinese": "not measured: no installed Mandarin TTS; Edge TTS returned HTTP 403",
+  "trials": [
+    {
+      "batch": 1,
+      "trial": 0,
+      "wall_seconds": 0.9883,
+      "audio_seconds": 7.8683125,
+      "hypothesis": " I do not think that is what he meant.  The new model costs $42.  Could you give me a hand?",
+      "wer": 0.047619047619047616,
+      "rss_mib": 262.82,
+      "segments": 3,
+      "word_timestamps_valid": true
+    },
+    {
+      "batch": 1,
+      "trial": 1,
+      "wall_seconds": 1.0291,
+      "audio_seconds": 7.8683125,
+      "hypothesis": " I do not think that is what he meant.  The new model costs $42.  Could you give me a hand?",
+      "wer": 0.047619047619047616,
+      "rss_mib": 262.7,
+      "segments": 3,
+      "word_timestamps_valid": true
+    },
+    {
+      "batch": 1,
+      "trial": 2,
+      "wall_seconds": 1.011,
+      "audio_seconds": 7.8683125,
+      "hypothesis": " I do not think that is what he meant.  The new model costs $42.  Could you give me a hand?",
+      "wer": 0.047619047619047616,
+      "rss_mib": 264.66,
+      "segments": 3,
+      "word_timestamps_valid": true
+    },
+    {
+      "batch": 4,
+      "trial": 0,
+      "wall_seconds": 0.9451,
+      "audio_seconds": 7.8683125,
+      "hypothesis": " I do not think that is what he meant. The new model costs $42. Could you give me a hand?",
+      "wer": 0.047619047619047616,
+      "rss_mib": 265.55,
+      "segments": 1,
+      "word_timestamps_valid": true
+    },
+    {
+      "batch": 4,
+      "trial": 1,
+      "wall_seconds": 0.9331,
+      "audio_seconds": 7.8683125,
+      "hypothesis": " I do not think that is what he meant. The new model costs $42. Could you give me a hand?",
+      "wer": 0.047619047619047616,
+      "rss_mib": 264.65,
+      "segments": 1,
+      "word_timestamps_valid": true
+    },
+    {
+      "batch": 4,
+      "trial": 2,
+      "wall_seconds": 0.9865,
+      "audio_seconds": 7.8683125,
+      "hypothesis": " I do not think that is what he meant. The new model costs $42. Could you give me a hand?",
+      "wer": 0.047619047619047616,
+      "rss_mib": 264.66,
+      "segments": 1,
+      "word_timestamps_valid": true
+    }
+  ],
+  "median_seconds": {
+    "1": 1.011,
+    "4": 0.9451
+  }
+}

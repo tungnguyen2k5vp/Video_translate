@@ -1,0 +1,25 @@
+{
+  "backup": "data\\backups\\provider-failover-before-20261108.sqlite3",
+  "integrity": "ok",
+  "schema": 4,
+  "counts": {
+    "bookmarks": 0,
+    "cues": 14200,
+    "dubbing_jobs": 7,
+    "dubbing_segments": 1854,
+    "glossary": 0,
+    "glossary_terms": 0,
+    "job_events": 0,
+    "job_metrics": 3,
+    "jobs": 42,
+    "saved_phrases": 0,
+    "speakers": 0,
+    "transcript_cache": 24,
+    "translation_cache": 6869,
+    "translation_memory": 0,
+    "translation_unit_cache": 63,
+    "tts_cache": 263
+  },
+  "cues_hash": "90a46b344dbfd3f4bc50bd46f85ddc8c616ca83c1c313441c5684e1653952f9d",
+  "glossary_terms_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+}

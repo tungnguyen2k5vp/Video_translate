@@ -1,0 +1,12 @@
+{
+  "version": "7.2.8",
+  "voices": [
+    "vi-VN-HoaiMyNeural",
+    "vi-VN-NamMinhNeural"
+  ],
+  "synthesis_error": {
+    "type": "WSServerHandshakeError",
+    "status": 403
+  },
+  "seconds": 1.188
+}

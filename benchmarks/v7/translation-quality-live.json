@@ -1,0 +1,13 @@
+{
+  "scope": "Five self-authored public test sentences; Google public provider only. No keys or user media. Before=independent cue input; after=utterance input; not a human-scored quality guarantee.",
+  "samples": [
+    {
+      "language": "en",
+      "error": "Google HTTP 429"
+    },
+    {
+      "language": "zh",
+      "error": "Google HTTP 429"
+    }
+  ]
+}

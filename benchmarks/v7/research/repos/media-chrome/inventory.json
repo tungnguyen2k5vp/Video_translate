@@ -1,0 +1,30 @@
+{
+  "repo": "muxinc/media-chrome",
+  "files": [
+    {
+      "path": "README.md",
+      "url": "https://github.com/muxinc/media-chrome/blob/main/README.md",
+      "bytes": 6984
+    },
+    {
+      "path": "LICENSE",
+      "url": "https://github.com/muxinc/media-chrome/blob/main/LICENSE",
+      "bytes": 1053
+    },
+    {
+      "path": "src/js/media-controller.ts",
+      "url": "https://github.com/muxinc/media-chrome/blob/main/src/js/media-controller.ts",
+      "bytes": 41570
+    }
+  ],
+  "errors": [],
+  "branch": "main",
+  "license": {
+    "key": "mit",
+    "name": "MIT License",
+    "spdx_id": "MIT",
+    "url": "https://api.github.com/licenses/mit",
+    "node_id": "MDc6TGljZW5zZTEz"
+  },
+  "pushed_at": "2026-10-19T21:53:10Z"
+}

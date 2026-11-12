@@ -1,0 +1,52 @@
+{
+  "device": "cuda",
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "vram_mib": 4096,
+    "cuda_devices": 1
+  },
+  "compute_types": [
+    "bfloat16",
+    "float16",
+    "float32",
+    "int8",
+    "int8_bfloat16",
+    "int8_float16",
+    "int8_float32"
+  ],
+  "model": "base",
+  "batch": 1,
+  "fixture": "benchmarks/v7/audio/en.wav",
+  "trials": [
+    {
+      "seconds": 0.5383,
+      "audio_seconds": 7.8683125,
+      "text": " I do not think that is what he meant.  The new model costs $42.  Could you give me a hand?",
+      "timestamps_valid": true,
+      "rss_mib": 650.13,
+      "gpu_memory_used_mib": 1273
+    },
+    {
+      "seconds": 0.1825,
+      "audio_seconds": 7.8683125,
+      "text": " I do not think that is what he meant.  The new model costs $42.  Could you give me a hand?",
+      "timestamps_valid": true,
+      "rss_mib": 654.77,
+      "gpu_memory_used_mib": 1273
+    },
+    {
+      "seconds": 0.1954,
+      "audio_seconds": 7.8683125,
+      "text": " I do not think that is what he meant.  The new model costs $42.  Could you give me a hand?",
+      "timestamps_valid": true,
+      "rss_mib": 654.98,
+      "gpu_memory_used_mib": 1273
+    }
+  ],
+  "gpu_memory_before_load_mib": 1060,
+  "model_load_seconds": 0.3965,
+  "actual_device": "cuda",
+  "gpu_memory_after_load_mib": 1223,
+  "median_seconds": 0.1954,
+  "memory_note": "RSS and device-wide GPU memory snapshots after trials, not peaks; GPU values include desktop/other processes."
+}

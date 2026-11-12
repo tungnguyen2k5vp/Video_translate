@@ -1,0 +1,268 @@
+{
+  "fixture": "en.wav repeated three times",
+  "model": "base",
+  "device": "cpu",
+  "compute_type": "int8",
+  "threads": 4,
+  "batch": 1,
+  "beam": 1,
+  "chunk_seconds": 15,
+  "translation": "mock 150ms per batch, one worker; no network",
+  "offline": [
+    {
+      "seconds": 2.73,
+      "audio_seconds": 23.6049375,
+      "audio_per_wall_second": 8.647,
+      "asr_pipeline_seconds": 2.0556,
+      "translation_call_seconds": 0.1504,
+      "first_translation_before_asr_finish": false,
+      "overlap_seconds": 0,
+      "provider_calls": 1,
+      "retry_count": 0,
+      "cache_hits": 0,
+      "cues": 9,
+      "output_hash": "7b6cd3af9de00d3f8c03b1584ae80e52d3cdbca504911e16d3d2514aa8fa9157",
+      "peak_rss_mib": 352.98,
+      "metrics": {
+        "translation_units": 9,
+        "cache_hits": 0,
+        "provider_requests": 1,
+        "refinement_requests": 0,
+        "transcript_seconds": 2.234,
+        "translation_seconds": 0.367,
+        "subtitle_qa_seconds": 0.111,
+        "pipeline_wall_seconds": 2.713,
+        "translated_cues": 9,
+        "pipeline_version": "vietsub-flow-v6"
+      }
+    },
+    {
+      "seconds": 3.3292,
+      "audio_seconds": 23.6049375,
+      "audio_per_wall_second": 7.09,
+      "asr_pipeline_seconds": 2.6383,
+      "translation_call_seconds": 0.1506,
+      "first_translation_before_asr_finish": false,
+      "overlap_seconds": 0,
+      "provider_calls": 1,
+      "retry_count": 0,
+      "cache_hits": 0,
+      "cues": 9,
+      "output_hash": "7b6cd3af9de00d3f8c03b1584ae80e52d3cdbca504911e16d3d2514aa8fa9157",
+      "peak_rss_mib": 353.75,
+      "metrics": {
+        "translation_units": 9,
+        "cache_hits": 0,
+        "provider_requests": 1,
+        "refinement_requests": 0,
+        "transcript_seconds": 2.827,
+        "translation_seconds": 0.381,
+        "subtitle_qa_seconds": 0.106,
+        "pipeline_wall_seconds": 3.314,
+        "translated_cues": 9,
+        "pipeline_version": "vietsub-flow-v6"
+      }
+    },
+    {
+      "seconds": 3.2963,
+      "audio_seconds": 23.6049375,
+      "audio_per_wall_second": 7.161,
+      "asr_pipeline_seconds": 2.5961,
+      "translation_call_seconds": 0.1502,
+      "first_translation_before_asr_finish": false,
+      "overlap_seconds": 0,
+      "provider_calls": 1,
+      "retry_count": 0,
+      "cache_hits": 0,
+      "cues": 9,
+      "output_hash": "7b6cd3af9de00d3f8c03b1584ae80e52d3cdbca504911e16d3d2514aa8fa9157",
+      "peak_rss_mib": 353.3,
+      "metrics": {
+        "translation_units": 9,
+        "cache_hits": 0,
+        "provider_requests": 1,
+        "refinement_requests": 0,
+        "transcript_seconds": 2.794,
+        "translation_seconds": 0.392,
+        "subtitle_qa_seconds": 0.096,
+        "pipeline_wall_seconds": 3.283,
+        "translated_cues": 9,
+        "pipeline_version": "vietsub-flow-v6"
+      }
+    }
+  ],
+  "realtime": [
+    {
+      "first_partial": null,
+      "first_final": {
+        "type": "final",
+        "audio_arrival_seconds": 2.0,
+        "compute_seconds": 0.9942608999845106,
+        "source_text": "I do not think that is what he meant."
+      },
+      "provider_calls": 4,
+      "max_retained_audio_seconds": 2.0,
+      "compute_seconds": 3.9179,
+      "events": [
+        {
+          "type": "final",
+          "audio_arrival_seconds": 2.0,
+          "compute_seconds": 0.9942608999845106,
+          "source_text": "I do not think that is what he meant."
+        },
+        {
+          "type": "final",
+          "audio_arrival_seconds": 4.0,
+          "compute_seconds": 1.9628827999695204,
+          "source_text": "The new model costs"
+        },
+        {
+          "type": "final",
+          "audio_arrival_seconds": 6.0,
+          "compute_seconds": 2.9261500999855343,
+          "source_text": "$42"
+        },
+        {
+          "type": "final",
+          "audio_arrival_seconds": 7.8683125,
+          "compute_seconds": 3.9177875999885146,
+          "source_text": "Could you give me a hand?"
+        }
+      ]
+    },
+    {
+      "first_partial": null,
+      "first_final": {
+        "type": "final",
+        "audio_arrival_seconds": 2.0,
+        "compute_seconds": 1.0030194999999367,
+        "source_text": "I do not think that is what he meant."
+      },
+      "provider_calls": 4,
+      "max_retained_audio_seconds": 2.0,
+      "compute_seconds": 3.9504,
+      "events": [
+        {
+          "type": "final",
+          "audio_arrival_seconds": 2.0,
+          "compute_seconds": 1.0030194999999367,
+          "source_text": "I do not think that is what he meant."
+        },
+        {
+          "type": "final",
+          "audio_arrival_seconds": 4.0,
+          "compute_seconds": 1.9734616999921855,
+          "source_text": "The new model costs"
+        },
+        {
+          "type": "final",
+          "audio_arrival_seconds": 6.0,
+          "compute_seconds": 2.9377285999944434,
+          "source_text": "$42"
+        },
+        {
+          "type": "final",
+          "audio_arrival_seconds": 7.8683125,
+          "compute_seconds": 3.9502818000037223,
+          "source_text": "Could you give me a hand?"
+        }
+      ]
+    },
+    {
+      "first_partial": null,
+      "first_final": {
+        "type": "final",
+        "audio_arrival_seconds": 2.0,
+        "compute_seconds": 1.008597899985034,
+        "source_text": "I do not think that is what he meant."
+      },
+      "provider_calls": 4,
+      "max_retained_audio_seconds": 2.0,
+      "compute_seconds": 3.943,
+      "events": [
+        {
+          "type": "final",
+          "audio_arrival_seconds": 2.0,
+          "compute_seconds": 1.008597899985034,
+          "source_text": "I do not think that is what he meant."
+        },
+        {
+          "type": "final",
+          "audio_arrival_seconds": 4.0,
+          "compute_seconds": 1.987059799983399,
+          "source_text": "The new model costs"
+        },
+        {
+          "type": "final",
+          "audio_arrival_seconds": 6.0,
+          "compute_seconds": 2.960966399987228,
+          "source_text": "$42"
+        },
+        {
+          "type": "final",
+          "audio_arrival_seconds": 7.8683125,
+          "compute_seconds": 3.9429181999876164,
+          "source_text": "Could you give me a hand?"
+        }
+      ]
+    }
+  ],
+  "last_output": [
+    {
+      "start": 0.0,
+      "duration": 1.8,
+      "original_text": "I do not think that is what he meant.",
+      "translated_text": "Translated I do not think that is what he\nmeant."
+    },
+    {
+      "start": 2.5,
+      "duration": 1.92,
+      "original_text": "The new model costs $42.",
+      "translated_text": "Translated The new model costs $42."
+    },
+    {
+      "start": 5.61,
+      "duration": 1.3399999999999999,
+      "original_text": "Could you give me a hand?",
+      "translated_text": "Translated Could you give me a hand?"
+    },
+    {
+      "start": 7.89,
+      "duration": 1.740000000000001,
+      "original_text": "I do not think that is what he meant.",
+      "translated_text": "Translated I do not think that is what he\nmeant."
+    },
+    {
+      "start": 10.56,
+      "duration": 1.7599999999999998,
+      "original_text": "The new model costs $42.",
+      "translated_text": "Translated The new model costs $42."
+    },
+    {
+      "start": 13.48,
+      "duration": 1.379999999999999,
+      "original_text": "Could you give me a hand?",
+      "translated_text": "Translated Could you give me a hand?"
+    },
+    {
+      "start": 15.46,
+      "duration": 2.1,
+      "original_text": "I do not think that is what he meant.",
+      "translated_text": "Translated I do not think that is what he\nmeant."
+    },
+    {
+      "start": 18.3,
+      "duration": 1.8600000000000003,
+      "original_text": "The new model costs $42.",
+      "translated_text": "Translated The new model costs $42."
+    },
+    {
+      "start": 21.32,
+      "duration": 1.4399999999999995,
+      "original_text": "Could you give me a hand?",
+      "translated_text": "Translated Could you give me a hand?"
+    }
+  ],
+  "median_offline_seconds": 3.2963,
+  "limitations": "Short self-authored English fixture. Virtual realtime arrivals exclude capture/WebSocket overhead; mock translation, not real provider throughput. CPU process RSS sampled at 10ms; GPU memory not used in this comparison. ASR pipeline time includes extraction, DB and backpressure."
+}

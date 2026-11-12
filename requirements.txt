@@ -7,4 +7,4 @@ faster-whisper>=1.2,<2
 imageio-ffmpeg>=0.6,<1
 playwright>=1.55,<2
 lara-sdk>=1,<2
-edge-tts>=7,<8
+edge-tts==7.3.1
